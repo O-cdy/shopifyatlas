@@ -24,7 +24,7 @@
 5. `sql-verify.ts`：守卫扩展（禁止静态映射复活 + 校验迁移 023 存在）。
 6. 新增 `brandIdentity.test.ts` 5 例锁死"改名后 key 稳定、展示名更新"。
 
-**验证**：build:server/client exit 0；client 110/110；server **127/127**（后续新增可售状态 5 例 + 容量千分位 14 例 + 同币种可比价 4 例 + 产品区域归属 6 例 + 站点接入 5 例 + 代理挑战降级 1 例 + 主机熔断与请求预算 8 例 + 发现链路条件缓存 9 例 + 共享令牌桶 3 例 + 数据验证状态 4 例 + 运行时出口 5 例 + 日志 URL 脱敏 4 例）；gate 16/16（含 smoke 38/38）；迁移 023 在活库实测回填正确；audit:docs PASS。数字 53→58→63→76→80→86→87→92→93→101→113→122→126→127 已同步 BACKLOG 两处。
+**验证**：build:server/client exit 0；client 111/111；server **127/127**（后续新增可售状态 5 例 + 容量千分位 14 例 + 同币种可比价 4 例 + 产品区域归属 6 例 + 站点接入 5 例 + 代理挑战降级 1 例 + 主机熔断与请求预算 8 例 + 发现链路条件缓存 9 例 + 共享令牌桶 3 例 + 数据验证状态 4 例 + 运行时出口 5 例 + 日志 URL 脱敏 4 例）；gate 16/16（含 smoke 38/38）；迁移 023 在活库实测回填正确；audit:docs PASS。数字 53→58→63→76→80→86→87→92→93→101→113→122→126→127 已同步 BACKLOG 两处。
 
 ---
 
@@ -269,4 +269,4 @@
 
 ### 6.4 本轮验收
 
-`build:server` exit 0 · `build:client` exit 0 · `test:client` 110/110 · `test:server` 127/127 · `smoke:ui` 38/38 · `gate` 16/16 · `audit:docs` PASS。历史业务数据仍为 0（品牌/站点/行业配置保留），备份在 `data/db/intelligence_bk_preclean_2026-11-30T11-12-26.db`。
+`build:server` exit 0 · `build:client` exit 0 · `test:client` 111/111 · `test:server` 127/127 · `smoke:ui` 38/38 · `gate` 16/16 · `audit:docs` PASS。历史业务数据仍为 0（品牌/站点/行业配置保留），备份在 `data/db/intelligence_bk_preclean_2026-11-30T11-12-26.db`。

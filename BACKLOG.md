@@ -28,12 +28,12 @@
 | K-5 | 文档自愈无自动化（已补 `scripts/audit-docs.cjs` 作最小护栏） | 阶段1 二次漂移根因 | ✅ 2026-09-21 已修（期望值回填 91/38/29/15）；每阶段落地须同步回填文档，防第四次漂移 |
 | K-6 | **数据新鲜度**：Bluetti 已于 2026-10-20 刷新（419/419 入库，产品 424→460）；**Jackery / EcoFlow / Anker 仍停留在 2026-08-31** | 2026-10-20 实测 | 非代码缺陷，属运营侧未触发。恢复方式：数据采集页按站点勾选启动（代理不可达时会自动降级直连，无需先修代理） |
 | K-7 | 残留同名重复 **194 组**（跨店铺 105 / 同店铺不同 handle 89） | 2026-09-09 复核 | **非缺陷**：同 handle 重复 **0 组** → dedup 命名空间缺陷未复发；残留为多 listing / 跨店铺的正常多样性，不需治理 |
-| K-8 | ✅ **已修（2026-10-20）**：① 代理不可达自动降级直连（`proxyConfig.ts` `markProxyUnreachable`/`isProxyUnreachable`，TTL 5min 自动复探，env `CRAWL_PROXY_AUTO_DIRECT=0` 可关）；② vitest 单线程池（`singleThread:true`）消除 SSR 缓存并发写 EPERM；③ 死链（重定向循环）快速失败。实证：Bluetti US 爬取 0 → **419/419**（产品 424→460）；client 110/110、server 127/127（原 53，+#品牌身份单源 6 例 + #可售状态 5 例 + #容量千分位 14 例 + #同币种可比价 4 例 + #产品区域归属 6 例 + #站点接入 5 例 + #代理挑战降级 1 例 + #主机熔断与请求预算 8 例 + #发现链路条件缓存 9 例 + #共享令牌桶 3 例 + #数据验证状态 4 例 + #运行时出口 5 例 + #日志 URL 脱敏 4 例）连跑零 EPERM | 2026-10-20 | 双端测试改单线程池；client `setup.ts` 兜底 exit 加 `VITEST_SINGLE_THREAD` 开关（单线程下会被判 uncaught exception） |
+| K-8 | ✅ **已修（2026-10-20）**：① 代理不可达自动降级直连（`proxyConfig.ts` `markProxyUnreachable`/`isProxyUnreachable`，TTL 5min 自动复探，env `CRAWL_PROXY_AUTO_DIRECT=0` 可关）；② vitest 单线程池（`singleThread:true`）消除 SSR 缓存并发写 EPERM；③ 死链（重定向循环）快速失败。实证：Bluetti US 爬取 0 → **419/419**（产品 424→460）；client 111/111、server 127/127（原 53，+#品牌身份单源 6 例 + #可售状态 5 例 + #容量千分位 14 例 + #同币种可比价 4 例 + #产品区域归属 6 例 + #站点接入 5 例 + #代理挑战降级 1 例 + #主机熔断与请求预算 8 例 + #发现链路条件缓存 9 例 + #共享令牌桶 3 例 + #数据验证状态 4 例 + #运行时出口 5 例 + #日志 URL 脱敏 4 例）连跑零 EPERM | 2026-10-20 | 双端测试改单线程池；client `setup.ts` 兜底 exit 加 `VITEST_SINGLE_THREAD` 开关（单线程下会被判 uncaught exception） |
 | K-9 | **Bluetti 站点侧死链**：一批 `/products/*` 302 指向自身形成死循环（`bulk-sale-*`、`c10`、`bluetti-ac70p`、`manual-transfer-switch-*`；07-25 同批 URL 尚有成功结果文件 → 站点回归） | 2026-10-20 实证 | **非本项目 bug**。已做快速失败止损（`redirect count exceeded` 不重试）。若要进一步收口，可在发现阶段用 `redirect:'manual'` 预筛，但会多一次请求，暂不做 |
 
 ## 三、自动护栏
 
-- `scripts/audit-docs.cjs`：4 项数字断言（test:client 110/110、smoke EXPECTED_CHECKS 38、smoke `check()` 调用点 29、gate STEPS 15 条 = 合计 16），文档/脚本漂移即非零退出。
+- `scripts/audit-docs.cjs`：4 项数字断言（test:client 111/111、smoke EXPECTED_CHECKS 38、smoke `check()` 调用点 29、gate STEPS 15 条 = 合计 16），文档/脚本漂移即非零退出。
   ⚠️ **2026-09-21 修复**：期望值长期停在阶段2旧数字（35/22/20/8），与实际 91/38/29/14 脱节 → 脚本恒定 FAIL；
   又因它**不在 gate 的 15 步内**，gate 全绿也发现不了，漂移被静默掩盖（K-5 的第三次漂移）。已按实跑结果回填。
   **纪律：改用例数 / smoke 项 / gate 步骤时，必须同步改 `audit-docs.cjs` 与本行。**

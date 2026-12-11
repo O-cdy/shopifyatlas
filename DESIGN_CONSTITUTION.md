@@ -105,7 +105,7 @@
 3. **折叠控件内联化**：折叠/展开按钮必须在 `sidebar-header` 内与字标同一视觉行（无悬浮白底胶囊、无 `box-shadow`、无负 right 外挂），
    与 rail 同背景、细边框、hover 才显色。展开/折叠两态都自然。
 4. **外观/语言/主题色/字体全部收进「更多」面板**（2026-12-11，参考 AIHOT）：
-   侧栏底部 `sidebar-foot` 的 GitHub 图标**独立于面板外**、位于「更多」胶囊上方；面板 `config/SettingsPanel` 只渲染四维度配置。
+   侧栏底部 `sidebar-foot` 的 GitHub 图标**独立于面板外**、与「更多」胶囊**同一行**且位于其左侧（折叠态两枚等宽图标按钮）；面板 `config/SettingsPanel` 只渲染四维度配置。
    GitHub 地址由 `config/presets.ts` 的 `GITHUB_HOMEPAGE` 单源提供，`.sidebar-github` 是唯一 UI 渲染点。
    原 `theme/ThemeToggle` 已删除（功能并入面板，避免两套 UI 漂移）。
 5. **响应式验收强制项**：至少在 375 / 768 / 1440 三档实拍，检查横向溢出（`scrollWidth <= innerWidth`）、
@@ -113,6 +113,10 @@
    不只靠静态截图。
 6. **CSS 覆盖层加载顺序**：`config-overrides.css`（data-accent/data-font 覆盖）必须**最后 import**，
    否则与 `variables.css` 同特异性时后者胜出，导致切换无效（本轮实测踩坑：data-accent 已变但 `--palette-accent` 未变）。
+7. **Context 身份单例**：Vite HMR / 重复 import 会让同一模块求值两次；Provider 与 consumer 若绑定到两份 Context 对象，
+   consumer 会误判「不在 Provider 内」（仪表盘截图实证：`useRegion 必须在 RegionProvider 内使用`，但 App 已包 Provider）。
+   `context/RegionContext.tsx` 通过 `globalThis.__shopifyatlasRegionContext` 稳定 `RegionContextInstance`，并由 `regionContext.test.tsx` 守卫。
+   新增跨页面 Context 必须沿用同一模式，禁止只把 Context 定义在热替换模块的局部作用域。
 
 ---
 

@@ -11,7 +11,7 @@
 - **shared**：仅 `build`（`tsc -p tsconfig.json`），**无测试**。跨栈真相源（`identity.ts`）由 server 侧 `dedupNamespace.test.ts` 间接覆盖。
 - **配置**：`client/vitest.config.ts`（`environment:'jsdom'`、`globals:true`、`setupFiles:'./src/test/setup.ts'`、`css:false`、plugin-react）。无 `jest.config`/`playwright.config`；`smoke:ui` 用裸 `puppeteer`（非 Playwright）。
 
-### D.1.1 client 测试清单（**12 文件 / 110 用例**，实跑 2026-12-11）
+### D.1.1 client 测试清单（**13 文件 / 111 用例**，实跑 2026-12-11）
 | 文件 | 用例 | 覆盖 |
 |---|---|---|
 | `inferSiteDisplayName.test.ts` | 22 | URL→展示名纯函数（R10/R11 回归基线） |
@@ -21,6 +21,7 @@
 | `toastStore.test.ts` | 4 | 全局消息总线 pub/sub |
 | `ProductTable.dynamic.test.tsx` | 4 | ProductTable 组件渲染（RTL，无交互） |
 | `crawlProgressStore.test.ts` | 3 | 爬取进度单例 store（#606 对账回归） |
+| `regionContext.test.tsx` | 1 | RegionContext 跨模块重载单例（HMR 导致仪表盘 `useRegion` 误报根因守卫） |
 | `capacityLabel.test.ts` | 3 | 容量标签格式化 |
 | `formatters.test.ts` | （并入 91 总数） | 价格/日期格式化 |
 
@@ -66,7 +67,7 @@
 ## D.4 CI/CD（`.github/workflows/ci.yml`）
 - 唯一 CI：`CI Merge Gate`，触发 `pull_request`+`push` → `main`/`master`；`concurrency` 取消旧运行。
 - 单 job `merge-gate`，`ubuntu-latest`，`timeout-minutes:20`，`PUPPETEER_SKIP_DOWNLOAD:true`。
-- 步骤：Checkout → Setup Node22+npm cache → `npm ci` → **Gate1** `build:server` → **Gate2** `build:client` → **Gate3** `test:client`(vitest **110**) → **Gate3.5** `test:server`(vitest **86**) → **Gate4** `gate`(**15** 步)。
+- 步骤：Checkout → Setup Node22+npm cache → `npm ci` → **Gate1** `build:server` → **Gate2** `build:client` → **Gate3** `test:client`(vitest **111**) → **Gate3.5** `test:server`(vitest **127**) → **Gate4** `gate`(**16** 步)。
 - `smoke:ui` **不进 CI**（无种子数据不稳定，gate 内部跳过）；保留为发布前本地闸门。
 - **无** Dockerfile/docker-compose/.gitlab-ci.yml，无容器化/自动部署。
 - ✅ 数字漂移纪律（2026-09-22 修）：`ci.yml` 注释、本文件、`scripts/audit-docs.cjs` 三处用例/步骤数须一致，由 `npm run audit:docs` 兜底校验。
@@ -88,5 +89,5 @@
 5. **前端测试交互深度浅**：`ProductTable.dynamic.test` 仅渲染断言，未用 `user-event` 模拟交互（虽已装）；真实交互只在 `smoke-ui`（不进 CI）→ 交互层回归仅本地闸门保障。
 6. **无测试覆盖率门槛**：任何脚本无 `coverage` 配置。
 7. **验证资产**：历史 `audit-display-names.cjs`/`verify-p3b/g1/g2.mjs` 游离脚本已于 2026-08-14 作为孤儿删除；若要补强服务端测试，应新建入 `gate` 的 verify 脚本而非恢复孤儿文件。
-8. ✅ **已修（2026-09-22，2026-11-30 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **110/110**、`test:server` **127/127**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
+8. ✅ **已修（2026-09-22，2026-12-11 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **111/111**、`test:server` **127/127**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
 9. ✅ **规则反转（2026-09-22）**：**严禁**使用 `env -u CODEBUDDY_SESSION_ID -u CLAUDE_SESSION_ID` 前缀——实测会造成静默 no-op 的「假绿」。一律裸跑 `build:server` / `build:client` / `test --workspace=client` / `gate`，判定依据为 `dist` 时间戳 + 真实 stdout（stdout 被吞时重定向 `.log` 后读取）。`npm run verify:all` 的 `&&` 链在 Windows 常 stall，拆成独立命令跑。

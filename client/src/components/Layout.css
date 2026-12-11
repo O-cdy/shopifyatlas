@@ -71,33 +71,40 @@
   color: var(--paper-ink);
 }
 
-/* 侧栏底部主题切换容器 */
+/* 侧栏底部配置行：GitHub 与「更多」保持同一行（参考 AIHOT 左下角） */
 .sidebar-foot {
   margin-top: auto;
   padding: var(--space-sm) var(--space-sm) var(--space-md);
   border-top: 1px solid var(--paper-line);
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  flex-direction: row;
+  align-items: center;
   gap: var(--gap-control);
 }
 
 .sidebar-collapsed .sidebar-foot {
-  padding: var(--space-sm) 0 var(--space-md);
+  padding: var(--space-sm) 6px var(--space-md);
+  justify-content: center;
+  gap: 6px;
 }
 
-/* GitHub 图标：参考 AIHOT 独立摆在侧栏底部（更多按钮上方） */
+/* GitHub 图标：独立可点，但与更多按钮同行；折叠态两者均为等宽图标按钮 */
 .sidebar-github {
-  width: 100%;
+  width: 30px;
   height: 30px;
+  flex: 0 0 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--paper-muted);
+  border: 1px solid var(--paper-line);
   border-radius: var(--radius-md);
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
-.sidebar-github:hover { background: var(--paper-chip); color: var(--paper-accent); }
+.sidebar-github:hover { background: var(--paper-chip); color: var(--paper-accent); border-color: var(--paper-accent); }
+
+.sidebar-collapsed .sidebar-github { width: 28px; flex-basis: 28px; }
+.sidebar-collapsed .more-trigger { flex: 0 0 28px; width: 28px; padding: 0; }
 
 /* 导航 */
 .sidebar-nav {

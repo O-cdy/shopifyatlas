@@ -2,7 +2,7 @@
  * audit-docs.cjs —— 文档/脚本数字一致性护栏（防二次漂移，PR1）
  * ---------------------------------------------------------------
  * 针对六维度复盘发现的"文档数字滞后于代码"问题，做最小断言：
- *   1. test:client 110/110  —— 实跑 client 测试取权威用例数（非引用旧文档）
+ *   1. test:client 111/111  —— 实跑 client 测试取权威用例数（非引用旧文档）
  *   2. smoke:ui 38/38      —— smoke-ui.mjs 的 EXPECTED_CHECKS 常量 + check() 调用点数
  *   3. gate 16/16          —— gate.mjs STEPS 数组条目数(15) + smoke(1) = 16
  * 任一不符 → 非零退出，提醒"改了代码/脚本须回填文档"。
@@ -22,7 +22,7 @@ function assert(cond, msg) {
   if (!cond) failures++;
 }
 
-// 1) test:client 110/110 —— 实跑 client 测试取权威用例数（须走 workspace 以载入 jsdom 配置）
+// 1) test:client 111/111 —— 实跑 client 测试取权威用例数（须走 workspace 以载入 jsdom 配置）
 // shell:true 保证 Windows git-bash 下能解析 npm 可执行；strip ANSI 颜色码后再解析摘要。
 //
 // ⚠️ 2026-10-20：本环境（WorkBuddy 沙箱）的 FS broker shim 会**随机拒绝** vitest 写入
@@ -44,12 +44,12 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   if (res.status === 0 && res.count > 0) { testCount = res.count; break; }
   testCount = res.count;
 }
-if (testCount !== 110 && eperm) {
-  console.log('❌ test:client 用例数 = ' + testCount + '（期望 110）');
+if (testCount !== 111 && eperm) {
+  console.log('❌ test:client 用例数 = ' + testCount + '（期望 111）');
   console.log('   ↳ 归因：**环境 EPERM**（沙箱 FS shim 随机拒绝 vitest 写系统 TEMP），非用例失败、非文档漂移；独立重跑即可恢复。');
   failures++;
 } else {
-  assert(testCount === 110, `test:client 用例数 = ${testCount}（期望 110）`);
+  assert(testCount === 111, `test:client 用例数 = ${testCount}（期望 111）`);
 }
 
 // 2) smoke:ui 38/38 —— EXPECTED_CHECKS 常量（运行期真相源）+ check() 调用点数（开发者编辑面）

@@ -19,7 +19,21 @@ interface RegionCtxValue {
   refresh: () => void;
 }
 
-const Ctx = createContext<RegionCtxValue | null>(null);
+type RegionContextInstanceType = React.Context<RegionCtxValue | null>;
+type RegionContextRegistry = { __shopifyatlasRegionContext?: RegionContextInstanceType };
+
+/**
+ * HMR / 重复 import 稳定单例。
+ *
+ * 根因背景：Vite HMR 或同模块带 query 重复加载会生成两份 RegionContext 模块实例；
+ * 若 Provider 与 useRegion 分别绑定到不同 Context 对象，useRegion 会误判「不在 Provider 内」，
+ * 即使组件树实际已包裹 Provider（截图中的仪表盘渲染出错即此路径）。
+ * Context 对象本身无状态，适合挂在 globalThis 上做跨模块实例复用——这是上下文身份的单源。
+ */
+const registry = globalThis as typeof globalThis & RegionContextRegistry;
+export const RegionContextInstance: RegionContextInstanceType =
+  registry.__shopifyatlasRegionContext ?? createContext<RegionCtxValue | null>(null);
+registry.__shopifyatlasRegionContext = RegionContextInstance;
 
 export function RegionProvider({ children }: { children: React.ReactNode }) {
   const [region, setRegion] = useState<RegionCode>('US');
@@ -42,14 +56,14 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <Ctx.Provider value={{ region, setRegion, regions, loading, refresh: load }}>
+    <RegionContextInstance.Provider value={{ region, setRegion, regions, loading, refresh: load }}>
       {children}
-    </Ctx.Provider>
+    </RegionContextInstance.Provider>
   );
 }
 
 export function useRegion(): RegionCtxValue {
-  const c = useContext(Ctx);
+  const c = useContext(RegionContextInstance);
   if (!c) throw new Error('useRegion 必须在 RegionProvider 内使用');
   return c;
 }
