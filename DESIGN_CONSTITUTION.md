@@ -106,6 +106,7 @@
    与 rail 同背景、细边框、hover 才显色。展开/折叠两态都自然。
 4. **外观/语言/主题色/字体全部收进「更多」面板**（2026-12-11，参考 AIHOT）：
    侧栏底部 `sidebar-foot` 的 GitHub 图标**独立于面板外**、与「更多」胶囊**同一行**且位于其左侧（折叠态两枚等宽图标按钮）；面板 `config/SettingsPanel` 只渲染四维度配置。
+   **小屏（≤900px）例外**：248px 抽屉内两控件改**纵向一列**（`flex-direction: column; align-items: stretch`），全宽等宽，避免横向拥挤；桌面态不受影响。
    GitHub 地址由 `config/presets.ts` 的 `GITHUB_HOMEPAGE` 单源提供，`.sidebar-github` 是唯一 UI 渲染点。
    原 `theme/ThemeToggle` 已删除（功能并入面板，避免两套 UI 漂移）。
 5. **响应式验收强制项**：至少在 375 / 768 / 1440 三档实拍，检查横向溢出（`scrollWidth <= innerWidth`）、

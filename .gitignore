@@ -16,6 +16,7 @@ new_dash_*.png
 spacing_*.png
 _shot_*.cjs
 _check_*.cjs
+_probe_*.cjs
 _smoke_exit_probe.txt
 .tmp-test/
 

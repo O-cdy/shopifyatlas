@@ -9,7 +9,7 @@
 ## 界面与个性化（2026-12-11）
 
 - **暖纸编辑部风原创色板**：三级 token 分层（`--palette-*` 原始色 → `--paper-*` 语义 → `--color-*` 兼容别名），明暗双主题解析态单源。
-- **「更多」配置面板**（侧栏左下）：参考 AIHOT 设计，集成语言（中/英）、主题色（绛红/靛蓝/墨绿/琥珀）、字体（网站/衬线/等宽）、外观（浅色/深色/跟随系统）四类切换；GitHub 图标与「更多」按钮同一行，独立置于侧栏底部、面板外。
+- **「更多」配置面板**（侧栏左下）：参考 AIHOT 设计，集成语言（中/英）、主题色（绛红/靛蓝/墨绿/琥珀）、字体（网站/衬线/等宽）、外观（浅色/深色/跟随系统）四类切换；GitHub 图标与「更多」按钮同一行，独立置于侧栏底部、面板外；小屏（≤900px）两者纵向一列全宽排列。
 - **语义间距配置**：页面/卡片/顶栏/侧栏与各类 gap 统一走 `--inset-*` / `--gap-*` 语义层，改一处即可调整全站留白；桌面页面四边 32px、窄屏 16px。
 - **响应式**：375 / 768 / 1440 三档验收无横向溢出；移动端抽屉恒展开态，桌面折叠偏好隔离。
 - 实现细节见 [`DESIGN_CONSTITUTION.md`](./DESIGN_CONSTITUTION.md) 第二条、第三条、§6.1 与第八条。
@@ -256,10 +256,10 @@ competitive-intelligence-agent/
 交付前须通过五道闸门（项目宪法要求；建议**逐条独立跑**，勿用 `npm run verify:all` 的 `&&` 链——Windows 下常 stall）：
 1. `npm run build:server` — shared + 后端 tsc 编译 + 迁移拷贝
 2. `npm run build:client` — 前端 tsc -b + vite 生产构建
-3. `npm run test --workspace=client` — 前端 vitest **90** 项单测（9 文件）
-   `npm run test --workspace=server` — 后端 vitest **49** 项（5 文件：dedup 命名空间 / locale / price_history 清洗 / productParser / proxy）
+3. `npm run test --workspace=client` — 前端 vitest **111** 项单测（13 文件）
+   `npm run test --workspace=server` — 后端 vitest **127** 项（17 文件）
 4. `scripts/smoke-ui.mjs` — Puppeteer 端到端冒烟 **38** 项（仪表盘/采集/商品与内容/价格分析/报告/品牌与行业/系统设置）
-5. `node scripts/gate.mjs` — 功能验证聚合 **14 步 + 条件 E2E `smoke:ui` = 15 步**（产品 CRUD、博客入库、报告删除、鉴权中间件、代理解析与凭据脱敏、Storefront 门控、质量分面一致性等）
+5. `node scripts/gate.mjs` — 功能验证聚合 **15 步 + 条件 E2E `smoke:ui` = 16 步**（产品 CRUD、博客入库、报告删除、鉴权中间件、代理解析与凭据脱敏、Storefront 门控、质量分面一致性等）
 
 > 运行 `npm run dev` 启动双服务（后端 3001 / 前端 5173）后再跑 `npm run gate` 可触发真实 `smoke:ui` 38/38。
 > **执行纪律**：**严禁 `env -u CODEBUDDY_SESSION_ID -u CLAUDE_SESSION_ID` 前缀**（会造成静默 no-op 假绿）；一律裸跑，判定看 `dist` 时间戳 + 真实 stdout。

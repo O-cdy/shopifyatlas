@@ -345,6 +345,17 @@
   .layout-content {
     padding: var(--inset-page-sm);
   }
+  /* 小屏侧栏底部：两控件纵向排列，避免 248px 抽屉内横向拥挤 */
+  .sidebar-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .sidebar-github {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 30px;
+  }
 }
 
 @media (min-width: 901px) {
