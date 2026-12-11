@@ -14,6 +14,7 @@ import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingSpinner } from '../components/LoadingSpinner';
+import { ProjectBrandPanel } from '../components/projects/ProjectBrandPanel';
 import { toast } from '../components/toastStore';
 import { useConfirm } from '../hooks/useConfirm';
 import { formatDate } from '../lib/display';
@@ -216,6 +217,15 @@ export function BrandsAndIndustries() {
   return (
     <div>
       <PageHeader description="管理品牌（本品 / 竞品）与全局行业字段配置。同一行业的所有品牌共享一套表头 / 筛选器定义；从站点自动推断时系统会智能匹配到已有行业。" />
+
+      {/* P2：项目内品牌管理面板（热插拔） */}
+      <div style={{ border: '1px solid var(--paper-border, #e5e7eb)', borderRadius: 10, padding: 16, background: 'var(--paper-card, #fff)', marginBottom: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <span style={{ fontSize: 15, fontWeight: 600 }}>项目品牌配置</span>
+          <span style={{ fontSize: 11.5, color: 'var(--paper-ink-muted, #9ca3af)' }}>当前项目内的主品牌与对比品牌</span>
+        </div>
+        <ProjectBrandPanel compact />
+      </div>
 
       {/* C4：品牌管理（用户自治 CRUD） */}
       <div style={{ border: '1px solid #e5e7eb', borderRadius: 10, padding: 16, background: '#fff', marginBottom: 24 }}>

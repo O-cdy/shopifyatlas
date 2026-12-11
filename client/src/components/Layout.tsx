@@ -18,6 +18,7 @@ import { SettingsPanel } from '../config/SettingsPanel';
 import { useI18n } from '../config/i18n';
 import { GITHUB_HOMEPAGE } from '../config/presets';
 import { useIsMobile } from '../hooks/useMediaQuery';
+import { ProjectSwitcher } from './ProjectSwitcher';
 
 interface LayoutProps {
   currentPage: Page;
@@ -149,6 +150,7 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
             <h1 className="header-title">{t(`title.${currentPage}` as I18nKey)}</h1>
           </div>
           <div className="header-right">
+            <ProjectSwitcher />
             <span
               className="ws-status-wrap"
               title={wsIndicator.title}

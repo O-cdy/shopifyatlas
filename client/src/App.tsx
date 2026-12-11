@@ -1,6 +1,7 @@
 import { Layout } from './components/Layout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { RegionProvider } from './context/RegionContext';
+import { ProjectProvider } from './context/ProjectContext';
 import { ToastProvider } from './components/Toast';
 import { Dashboard } from './pages/Dashboard';
 import { CrawlManagement } from './pages/CrawlManagement';
@@ -39,15 +40,17 @@ export function App() {
 
   return (
     <RegionProvider>
-      <ToastProvider>
-        <Layout currentPage={currentPage} onNavigate={navigate}>
-          <ErrorBoundary key={currentPage} label={PAGE_LABELS[currentPage]}>
-            <div className="animate-fadeIn">
-              {renderPage()}
-            </div>
-          </ErrorBoundary>
-        </Layout>
-      </ToastProvider>
+      <ProjectProvider>
+        <ToastProvider>
+          <Layout currentPage={currentPage} onNavigate={navigate}>
+            <ErrorBoundary key={currentPage} label={PAGE_LABELS[currentPage]}>
+              <div className="animate-fadeIn">
+                {renderPage()}
+              </div>
+            </ErrorBoundary>
+          </Layout>
+        </ToastProvider>
+      </ProjectProvider>
     </RegionProvider>
   );
 }
