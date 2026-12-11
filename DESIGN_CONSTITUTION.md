@@ -103,11 +103,34 @@
    用 `effectiveCollapsed = !isMobile && sidebarCollapsed` 隔离：桌面折叠偏好不污染移动端，切回桌面自动恢复。
 3. **折叠控件内联化**：折叠/展开按钮必须在 `sidebar-header` 内与字标同一视觉行（无悬浮白底胶囊、无 `box-shadow`、无负 right 外挂），
    与 rail 同背景、细边框、hover 才显色。展开/折叠两态都自然。
-4. **主题切换是 sliding segmented control**：一个 `.theme-toggle__thumb` 指示器按 `--seg-index/--seg-count` 平移（260ms cubic-bezier），
-   档位元数据驱动（core 的 THEME_MODES + UI 的 MODE_UI），新增档位无需改 CSS。折叠态复用同一滑块、仅隐藏文字。
+4. **外观/语言/主题色/字体全部收进「更多」面板**（2026-12-11 二次调整，参考 AIHOT）：
+   侧栏底部只留一个「更多」胶囊触发器，弹出 `config/SettingsPanel`，四维度 + GitHub 链接按 ROWS 元数据渲染。
+   原 `theme/ThemeToggle` 已删除（功能并入面板，避免两套 UI 漂移）。
 5. **响应式验收强制项**：至少在 375 / 768 / 1440 三档实拍，检查横向溢出（`scrollWidth <= innerWidth`）、
-   抽屉宽度、header 对齐、卡片堆叠；交互态（折叠按钮、主题滑块、汉堡抽屉）用 puppeteer 点击验证，
-   不只靠静态截图。本轮已实测：三档均无横向溢出、抽屉 248px、滑块 translateX 36px 到位。
+   抽屉宽度、header 对齐、卡片堆叠；交互态（折叠按钮、汉堡抽屉、配置面板各控件）用 puppeteer 点击验证，
+   不只靠静态截图。
+6. **CSS 覆盖层加载顺序**：`config-overrides.css`（data-accent/data-font 覆盖）必须**最后 import**，
+   否则与 `variables.css` 同特异性时后者胜出，导致切换无效（本轮实测踩坑：data-accent 已变但 `--palette-accent` 未变）。
+
+---
+
+## 第八条 · 用户配置中心（CONFIG · 2026-12-11 新增）
+
+**背景**：外观/语言/主题色/字体四项偏好曾散落组件状态与 CSS，改为产品级领域模块 `client/src/config/`。
+
+**架构（分层解耦）**：
+- `config/core.ts`：零 UI 真相源——四项维度正交存储于 localStorage，DOM `data-locale/accent/font` 是投影；
+  `reconcile()` 校正漂移，`subscribe()` 跨标签同步且可解绑。外观维度委托 `theme/core.ts` 同一把钥匙（`ci:theme`），不双源。
+- `config/presets.ts`：纯数据——语言包 zh/en、主题色 4 套、字体 3 套、GitHub URL。**热插拔核心**：
+  新增语言 = 加一份字典；新增主题色 = `ACCENT_PRESETS` + `config-overrides.css` 加一段；新增字体 = 加一项。核心逻辑零改动。
+- `config/i18n.ts`：React 绑定——`useI18n()`/`useLocale()`/`translate()`；缺失 key 回退中文，不崩。
+- `config/SettingsPanel.tsx/css`：纯消费 UI，样式全用 `--paper-*` 语义 token。
+
+**条款**：
+1. 用户可见文案一律走 i18n key（`I18N_KEYS`），禁止在侧栏/顶栏新增硬编码中文标题。
+2. 主题色切换只覆盖第 1 层 `--palette-accent*` 三阶，语义层 `--paper-accent` 自动跟随，深浅两态同步换色。
+3. 首屏防闪烁：`index.html` 内联镜像 `ci:locale/accent/font` 投影，与 `config/core.ts` 的 `CONFIG_KEYS` 契约同步，`reconcile()` 挂载兜底。
+4. GitHub 仓库地址集中在 `presets.ts` 的 `GITHUB_URL/GITHUB_HOMEPAGE`，面板与 README 引用同一常量值。
 
 ---
 
