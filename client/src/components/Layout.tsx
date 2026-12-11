@@ -18,7 +18,7 @@ import { SettingsPanel } from '../config/SettingsPanel';
 import { useI18n } from '../config/i18n';
 import { GITHUB_HOMEPAGE } from '../config/presets';
 import { useIsMobile } from '../hooks/useMediaQuery';
-import { ProjectSwitcher } from './ProjectSwitcher';
+import { SidebarProjectSelector } from './SidebarProjectSelector';
 
 interface LayoutProps {
   currentPage: Page;
@@ -28,13 +28,16 @@ interface LayoutProps {
 
 import type { I18nKey } from '../config/presets';
 
-const NAV_ITEMS: Array<{ key: Page; label: I18nKey; icon: string }> = [
+const PROJECT_NAV_ITEMS: Array<{ key: Page; label: I18nKey; icon: string }> = [
   { key: 'dashboard', label: 'nav.dashboard', icon: 'dashboard' },
   { key: 'crawl', label: 'nav.crawl', icon: 'spider' },
   { key: 'products', label: 'nav.products', icon: 'package' },
   { key: 'analysis', label: 'nav.analysis', icon: 'chart-bar' },
   { key: 'reports', label: 'nav.reports', icon: 'file-text' },
   { key: 'brands', label: 'nav.brands', icon: 'tag' },
+];
+
+const SYSTEM_NAV_ITEMS: Array<{ key: Page; label: I18nKey; icon: string }> = [
   { key: 'system', label: 'nav.system', icon: 'settings' },
 ];
 
@@ -77,7 +80,6 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
           {!effectiveCollapsed && (
             <span className="sidebar-title">ShopifyAtlas</span>
           )}
-          {/* 折叠控件内联到 header 尾部：与字标同一视觉行，不再悬浮于侧栏边缘 */}
           <button
             className="sidebar-toggle"
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -94,8 +96,34 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
           </button>
         </div>
 
+        {/* P3: 项目选择器——放在 header 下方，视觉上第一级 */}
+        {!effectiveCollapsed && (
+          <div className="sidebar-project-selector">
+            <SidebarProjectSelector />
+          </div>
+        )}
+
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map(item => (
+          {/* 项目空间标签 */}
+          {!effectiveCollapsed && (
+            <div className="sidebar-section-label">{t('nav.projectSpace')}</div>
+          )}
+          {PROJECT_NAV_ITEMS.map(item => (
+            <button
+              key={item.key}
+              className={`nav-item ${currentPage === item.key ? 'active' : ''}`}
+              onClick={() => { onNavigate(item.key); setMobileOpen(false); }}
+              title={t(item.label)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d={getIconPath(item.icon)} />
+              </svg>
+              {!effectiveCollapsed && <span>{t(item.label)}</span>}
+            </button>
+          ))}
+          {/* 分割线：项目空间 vs 全局设置 */}
+          <div className="sidebar-separator" />
+          {SYSTEM_NAV_ITEMS.map(item => (
             <button
               key={item.key}
               className={`nav-item ${currentPage === item.key ? 'active' : ''}`}
@@ -150,7 +178,6 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
             <h1 className="header-title">{t(`title.${currentPage}` as I18nKey)}</h1>
           </div>
           <div className="header-right">
-            <ProjectSwitcher />
             <span
               className="ws-status-wrap"
               title={wsIndicator.title}

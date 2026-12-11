@@ -12,6 +12,7 @@ import type { Locale, Accent, Font } from './core';
 /** 界面文案 key：新增 key 须同时在 zh/en 两包补齐（缺失回退见 i18n.ts） */
 export const I18N_KEYS = [
   'nav.dashboard', 'nav.crawl', 'nav.products', 'nav.analysis', 'nav.reports', 'nav.brands', 'nav.system',
+  'nav.projectSpace', 'nav.newProject',
   'title.dashboard', 'title.crawl', 'title.products', 'title.analysis', 'title.reports', 'title.brands', 'title.system',
   'common.connected', 'common.connecting', 'common.reconnecting', 'common.failed', 'common.reconnect',
   'more.title', 'more.login', 'more.loginHint', 'more.appearance', 'more.font', 'more.language', 'more.github',
@@ -23,6 +24,7 @@ export type I18nKey = (typeof I18N_KEYS)[number];
 const zh: Record<I18nKey, string> = {
   'nav.dashboard': '仪表盘', 'nav.crawl': '数据采集', 'nav.products': '商品与内容',
   'nav.analysis': '价格分析', 'nav.reports': '报告中心', 'nav.brands': '品牌与行业', 'nav.system': '系统设置',
+  'nav.projectSpace': '项目空间', 'nav.newProject': '+ 新建项目',
   'title.dashboard': '仪表盘', 'title.crawl': '数据采集管理', 'title.products': '商品与内容',
   'title.analysis': '价格分析', 'title.reports': '报告中心', 'title.brands': '品牌与行业', 'title.system': '系统设置',
   'common.connected': '已连接', 'common.connecting': '连接中…', 'common.reconnecting': '重连中', 'common.failed': '连接失败', 'common.reconnect': '重连',
@@ -35,6 +37,7 @@ const zh: Record<I18nKey, string> = {
 const en: Record<I18nKey, string> = {
   'nav.dashboard': 'Dashboard', 'nav.crawl': 'Data Collection', 'nav.products': 'Products & Content',
   'nav.analysis': 'Price Analysis', 'nav.reports': 'Reports', 'nav.brands': 'Brands & Industries', 'nav.system': 'Settings',
+  'nav.projectSpace': 'Project Space', 'nav.newProject': '+ New Project',
   'title.dashboard': 'Dashboard', 'title.crawl': 'Data Collection', 'title.products': 'Products & Content',
   'title.analysis': 'Price Analysis', 'title.reports': 'Reports', 'title.brands': 'Brands & Industries', 'title.system': 'Settings',
   'common.connected': 'Connected', 'common.connecting': 'Connecting…', 'common.reconnecting': 'Reconnecting', 'common.failed': 'Connection failed', 'common.reconnect': 'Retry',

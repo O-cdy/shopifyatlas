@@ -107,6 +107,30 @@
 .sidebar-collapsed .more-trigger { flex: 0 0 28px; width: 28px; padding: 0; }
 
 /* 导航 */
+
+/* P3: 侧栏项目选择器区域 */
+.sidebar-project-selector {
+  padding: 0 var(--space-sm) var(--space-sm);
+  border-bottom: 1px solid var(--paper-line);
+}
+
+/* 项目空间标签——淡色小字，提示下方 tab 属于当前项目 */
+.sidebar-section-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--paper-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 12px 4px;
+}
+
+/* 分割线：项目空间 tab 与全局设置之间的细线 */
+.sidebar-separator {
+  height: 1px;
+  margin: 4px 12px;
+  background: var(--paper-line);
+}
+
 .sidebar-nav {
   flex: 1;
   padding: var(--space-sm) var(--space-sm);
