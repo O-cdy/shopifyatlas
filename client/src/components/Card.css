@@ -1,0 +1,141 @@
+.card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border-light);
+  /* E27: 移除 overflow:hidden — 避免裁切内部动态高度内容（如站点名称换行）；
+     圆角改用 clip-path 或由各子容器自行处理 */
+  overflow: visible;
+  /* R2 根因修复：所有 .card 默认带内边距，杜绝“标题贴边无页边距”问题复发。
+     裸 <div className="card"> 自动获得该内边距；可继承 token 全局统一。 */
+  padding: var(--card-padding);
+}
+
+/* R2：显式去除卡片内边距（如需要边缘对齐表格/图片的卡片） */
+.card.no-padding {
+  padding: 0;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.card-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.card-action {
+  flex-shrink: 0;
+}
+
+/* R2：内边距上移到 .card 基类（见上），body 改为透传，避免 <Card> 双重内边距 */
+.card-body {
+  padding: 0;
+}
+
+.card-body.no-padding {
+  padding: 0;
+}
+
+/* 统计卡片 */
+.stat-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border-light);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.stat-title {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.stat-icon {
+  opacity: 0.5;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+
+.stat-trend {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stat-trend-up { color: var(--color-success); }
+.stat-trend-down { color: var(--color-danger); }
+.stat-trend-neutral { color: var(--color-text-muted); }
+
+/* 环比增量标签（N3 同比/环比） */
+.stat-delta {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  vertical-align: middle;
+}
+.stat-delta-up {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--color-success);
+}
+.stat-delta-down {
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--color-danger);
+}
+
+/* Sparkline 趋势折线 */
+/* E29修复: overflow:hidden 裁切内部SVG溢出，防止sparkline穿透卡片边界 */
+.stat-sparkline {
+  margin-top: 8px;
+  height: 22px;
+  width: 100%;
+  opacity: 0.9;
+  overflow: hidden;            /* E29: 防止嵌套SVG/面积填充溢出 */
+  line-height: 0;             /* E29: 消除行内间隙 */
+}
+
+/* E30: 进度面板脉冲动画 */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}

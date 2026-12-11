@@ -1,0 +1,304 @@
+/* ============================================================
+ * 统一数据查看页面 — 紧凑布局 v2 CSS
+ *
+ * 设计原则：
+ *   - 首屏 ≤ 180px 头部（标题+地区+Tab+搜索），统计与表格首屏可见
+ *   - 统计摘要横向内联，不再纵向堆叠占满半屏
+ *   - 表格紧凑、信息密度合理、视觉层级清晰
+ * ============================================================ */
+
+/* ---- 页面容器 ---- */
+.dataviewer-page-v2 {
+  padding: 0;
+}
+
+/* ---- 标题行（标题 + 地区筛选 同行） ---- */
+.dv-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dv-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Tab 栏 ---- */
+.dv-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #e5e7eb;
+  align-items: flex-end;
+}
+
+.dv-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: -2;
+  white-space: nowrap;
+}
+
+.dv-tab:hover { color: #374151; }
+
+.dv-tab--active {
+  color: #00A0E9;
+  border-bottom-color: #00A0E9;
+}
+
+.dv-tab__icon { font-size: 14px; }
+
+.dv-tab__badge {
+  margin-left: 4px;
+  font-size: 11px;
+  background: #f3f4f6;
+  color: #9ca3af;
+  border-radius: 10px;
+  padding: 0 6px;
+  line-height: 1.7;
+}
+
+.dv-tab__badge--active {
+  background: rgba(0, 160, 233, 0.1);
+  color: #00A0E9;
+  font-weight: 600;
+}
+
+/* ---- 搜索栏 ---- */
+.dv-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dv-search-input {
+  flex: 1;
+  max-width: 320px;
+  padding: 7px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.dv-search-input:focus {
+  border-color: #00a0e9;
+  box-shadow: 0 0 0 3px rgba(0, 160, 233, 0.1);
+}
+
+.dv-search-hint {
+  font-size: 11.5px;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+/* ---- 内容卡片 ---- */
+.dv-content-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+/* 注：概览摘要条（.pc-overview*）、统计摘要栏（.dv-stats-bar / .dv-stat-*）
+ * 已迁移至共享样式 components/stats/stats.css（单一真相源，全局引入）。 */
+
+/* ============================================================
+ * 表格样式
+ * ============================================================ */
+.dv-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  padding: 8px 16px 4px;
+  display: block;
+}
+
+.dv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+/* 表头冻结 */
+.dv-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.dv-table thead th {
+  padding: 10px 12px; /* 增加表头内边距 */
+  text-align: left;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: #374151; /* 深化文字颜色 */
+  text-transform: none; /* 去掉 uppercase 更易读 */
+  letter-spacing: 0.01em;
+  background: #f8f9fa; /* 不透明背景防透穿 */
+  border-bottom: 2px solid #e2e8f0;
+  box-shadow: 0 1px 0 #e2e8f0;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dv-table tbody tr {
+  border-bottom: 1px solid #f1f3f5;
+  transition: background .12s ease;
+}
+
+.dv-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.dv-table td {
+  padding: 10px 12px; /* 行高增加，呼吸感 */
+  vertical-align: middle;
+}
+
+/* 列特定样式 */
+.dv-td-brand {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.dv-td-name {
+  font-weight: 500;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-td-center {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dv-td-date {
+  font-size: 11.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.dv-table__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dv-td-price {
+  font-weight: 600;
+  color: #16a34a;
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-na {
+  color: #d1d5db;
+  font-weight: 400;
+}
+
+/* 区域标签 */
+.dv-region-tag {
+  display: inline-block;
+  background: #eff6ff;
+  color: #0369a1;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.dv-region-tag--muted {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+/* 底部提示 */
+.dv-footer-note {
+  margin-top: 8px;
+  padding: 6px 16px 10px;
+  font-size: 11px;
+  color: #c4cdd8;
+}
+
+/* 页脚 */
+.dv-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: #b0b9c4;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ============================================================
+   P3-2 移动端响应式收口（UX-8 / R-U2）
+   窄屏下：搜索行换行、输入框与提示占满行宽，避免横向溢出
+   ============================================================ */
+@media (max-width: 640px) {
+  .dv-search-row {
+    flex-wrap: wrap;
+  }
+  .dv-search-input {
+    max-width: none;
+    width: 100%;
+  }
+  .dv-search-hint {
+    width: 100%;
+  }
+  /* 工具栏按钮在超窄屏占满行宽，避免挤压换行难点 */
+  .crawl-actions-bar .btn,
+  .report-actions-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* 错误态（与 empty / loading 区分，避免把「加载失败」误当「无数据」） */
+.dv-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 24px;
+  text-align: center;
+}
+.dv-error-state__icon {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--color-danger, #E74C3C);
+  color: #fff;
+  font-size: 22px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.dv-error-state__title {
+  font-size: 15px; font-weight: 600;
+  color: var(--color-text-primary, #0f172a);
+}
+.dv-error-state__desc {
+  font-size: 12.5px;
+  color: var(--color-text-secondary, #6b7280);
+  max-width: 420px;
+  line-height: 1.5;
+}

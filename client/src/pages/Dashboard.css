@@ -1,0 +1,405 @@
+/* ========================================
+   仪表盘样式 — 编辑部简报风（v4.0）
+   ========================================
+   设计理念（学习自参考看板）：
+   - 暖纸底 + 细线分隔 + 大号 tabular 数字，像一份排版精良的情报简报；
+   - 层级靠字阶/字重/绛红点缀，不靠彩色发光与重阴影；
+   - KPI 为「大数 + 小标签」，指标组标题用绛红短线 kicker。
+   所有口径/交互/tooltip/下钻逻辑不变，仅视觉重构。
+   ======================================== */
+
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 视图说明行：编辑部眉题 */
+.dash-view-note {
+  font-size: 12px;
+  color: var(--paper-muted);
+  letter-spacing: 0.02em;
+}
+
+/* ========== KPI 顶栏：glance 大数字 ========== */
+
+.kpi-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-lg);
+  padding: 14px 8px;
+}
+
+.kpi-segment {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 14px;
+  text-align: center;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--paper-muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.kpi-value {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink);
+}
+
+.kpi-accent-blu { color: var(--brand-bluetti); }
+.kpi-accent-comp { color: var(--paper-accent); }
+
+.kpi-delta {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-delta.up   { background: var(--paper-ok-bg); color: var(--paper-ok); }
+.kpi-delta.down { background: var(--paper-warn-bg); color: var(--paper-warn); }
+
+.kpi-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--paper-line);
+  flex-shrink: 0;
+  margin: 2px 0;
+}
+
+/* ========== 指标组：绛红短线 kicker ========== */
+
+.metric-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metric-group-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: var(--paper-ink);
+  margin-bottom: 1px;
+}
+
+/* 绛红短线（参考页 .log-kicker-rule） */
+.metric-group-title::before {
+  content: '';
+  width: 20px;
+  height: 2px;
+  background: var(--paper-accent);
+  flex: none;
+}
+
+/* 编辑部下划线链接（参考页 .layout-bar button） */
+.dash-link {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--paper-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast);
+}
+.dash-link:hover { color: var(--paper-accent); }
+
+/* ---------- 指标网格 ---------- */
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  grid-auto-rows: 1fr;
+}
+
+.metric-grid--compact .stat-card {
+  padding: 14px 16px;
+}
+
+.metric-grid--compact .stat-value {
+  font-size: 26px;
+}
+
+.metric-grid--compact .stat-sparkline {
+  height: 15px;
+  margin-top: 5px;
+}
+
+.metric-grid--compact .stat-trend {
+  margin-top: 5px;
+  font-size: 11.5px;
+}
+
+.metric-grid--compact .stat-header {
+  margin-bottom: 5px;
+}
+
+/* ---------- 统计卡片：暖底细边框 ---------- */
+
+.stat-card {
+  position: relative;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: none;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+  outline: none;
+}
+
+.stat-card:hover,
+.stat-card:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--paper-accent);
+}
+
+.stat-card--accent {
+  border-left: 3px solid var(--stat-accent, var(--paper-accent));
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.stat-header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.stat-title {
+  font-size: 12px;
+  color: var(--paper-muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.stat-icon {
+  opacity: 0.55;
+  color: var(--paper-accent);
+  display: inline-flex;
+}
+
+/* 悬停说明触发图标 */
+.stat-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--paper-muted);
+  background: var(--paper-chip);
+  cursor: help;
+  user-select: none;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.stat-card:hover .stat-info,
+.stat-card:focus-visible .stat-info {
+  color: var(--paper-accent);
+  background: var(--paper-accent-soft);
+}
+
+/* 数值：大号 tabular */
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--paper-ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-trend {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.stat-trend-up { color: var(--paper-ok); }
+.stat-trend-down { color: var(--paper-warn); }
+.stat-trend-neutral { color: var(--paper-muted); }
+
+.stat-sparkline {
+  margin-top: 5px;
+  height: 16px;
+  width: 100%;
+  opacity: 0.55;
+}
+
+/* ---------- Tooltip ---------- */
+
+.stat-card:hover, .stat-card:focus-visible, .stat-card.tip-open { z-index: 10; }
+
+.stat-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1000;
+  width: min(300px, 84vw);
+  padding: 11px 13px;
+  background: var(--color-bg-dark);
+  color: #f6f1e7;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+  pointer-events: none;
+}
+
+.stat-card:hover .stat-tooltip,
+.stat-card:focus-visible .stat-tooltip,
+.stat-card.tip-open .stat-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.stat-tooltip.tip-left::before { right: auto; left: 12px; }
+
+.stat-tooltip::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-bg-dark);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+.tt-section { display: flex; flex-direction: column; gap: 1px; }
+
+.tt-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #e08a78;
+}
+
+.tt-text { font-size: 11.5px; line-height: 1.5; color: rgba(246, 241, 231, 0.92); }
+
+/* ========== 底部区域：左右并排 ========== */
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.bottom-left { display: flex; flex-direction: column; gap: 12px; }
+
+.compact-card .card-header { padding: 12px 16px; border-bottom: 1px solid var(--paper-line); }
+.compact-card .card-body { padding: 12px 16px; }
+
+/* ========== 数据采集 ========== */
+
+.crawl-compact { display: flex; align-items: center; gap: 6px; }
+
+/* ========== 错误/加载状态 ========== */
+
+.dash-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--paper-warn-bg);
+  border: 1px solid var(--paper-accent);
+  color: var(--paper-warn);
+  font-size: 13px;
+}
+.dash-error .dash-error-icon { font-size: 16px; line-height: 1.4; }
+
+.dash-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--space-xl);
+  color: var(--paper-muted);
+  font-size: 13px;
+}
+
+/* ========== 环比增量标签 ========== */
+
+.stat-delta {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.stat-delta-up { background: var(--paper-ok-bg); color: var(--paper-ok); }
+.stat-delta-down { background: var(--paper-warn-bg); color: var(--paper-warn); }
+
+/* ========== 响应式 ========== */
+
+@media (max-width: 1200px) {
+  .metric-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .kpi-bar { padding: 10px 4px; }
+  .kpi-segment { padding: 0 8px; }
+  .kpi-value { font-size: 26px; }
+}
+
+@media (max-width: 768px) {
+  .metric-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+  .stat-card { padding: 10px 12px; }
+  .stat-value { font-size: 21px; }
+  .stat-tooltip { width: min(280px, 88vw); }
+  .kpi-divider { display: none; }
+  .kpi-segment { padding: 6px 8px; }
+}
+
+@media (max-width: 480px) {
+  .metric-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-bar { flex-wrap: wrap; }
+  .stat-value { font-size: 22px; }
+}

@@ -1,0 +1,169 @@
+/* ============================================================
+ * 区域切换器 v2 — 紧凑模式（编辑部 pill 风 + 明暗主题自适应）
+ * ============================================================ */
+
+.region-switcher-v2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  line-height: 1;
+}
+
+/* 「地区」标签 */
+.region-v2__label {
+  font-size: 12px;
+  color: var(--paper-muted);
+  font-weight: 600;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+/* ---- pill 按钮（通用） ---- */
+.region-chip-v2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--paper-line);
+  background: var(--paper-card);
+  color: var(--paper-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.region-chip-v2:hover:not(.region-chip-v2--current):not(:disabled) {
+  border-color: var(--paper-accent);
+  color: var(--paper-accent);
+  background: var(--paper-accent-soft);
+}
+
+/* 当前选中 — 绛红实底（参考页 pill） */
+.region-chip-v2--current {
+  background: var(--paper-accent);
+  border-color: var(--paper-accent);
+  color: var(--paper-card);
+  cursor: default;
+  box-shadow: var(--shadow-sm);
+}
+
+.region-chip-v2__count {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  text-align: center;
+  line-height: 1.7;
+  background: rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.region-chip-v2:not(.region-chip-v2--current) .region-chip-v2__count {
+  background: var(--paper-chip);
+  color: var(--paper-muted);
+}
+
+/* ---- 「更多」下拉按钮 ---- */
+.region-chip-v2--more {
+  padding: 4px 8px;
+  border-style: dashed;
+  color: var(--paper-muted);
+  font-size: 11.5px;
+}
+
+.region-chip-v2--more:hover {
+  border-color: var(--paper-muted);
+  color: var(--paper-ink);
+  background: var(--paper-rail);
+}
+
+.region-chip-v2--more svg {
+  transition: transform 0.2s;
+}
+
+.region-chip-v2--more--open svg {
+  transform: rotate(180deg);
+}
+
+/* ---- 下拉容器 ---- */
+.region-v2__dropdown-wrap {
+  position: relative;
+}
+
+.region-v2__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  min-width: 200px;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  padding: 4px 0;
+  animation: regionFadeIn 0.15s ease;
+}
+
+@keyframes regionFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- 下拉条目 ---- */
+.region-v2__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  color: var(--paper-ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+}
+
+.region-v2__item:hover:not(.region-v2__item--disabled) {
+  background: var(--paper-nav-on);
+  color: var(--paper-accent);
+}
+
+.region-v2__item--disabled {
+  color: var(--paper-muted);
+  cursor: default;
+  font-size: 12px;
+}
+
+.region-v2__item-count {
+  font-size: 11px;
+  color: var(--paper-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.region-v2__badge {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.7;
+  background: var(--paper-chip);
+  color: var(--paper-muted);
+}
+
+.region-v2__divider {
+  height: 1px;
+  background: var(--paper-line);
+  margin: 4px 8px;
+}

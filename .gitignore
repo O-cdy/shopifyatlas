@@ -1,0 +1,55 @@
+# ===== 依赖 =====
+node_modules/
+**/node_modules/
+
+# ===== 工作记忆 / 本地会话产物（非项目源码） =====
+.workbuddy/
+
+# ===== 本地验证截图 / 临时探针脚本（非交付物） =====
+*_light.png
+*_dark.png
+resp_*.png
+settings_*.png
+recolor_*.png
+ref_board_*.png
+new_dash_*.png
+_shot_*.cjs
+_check_*.cjs
+_smoke_exit_probe.txt
+.tmp-test/
+
+# ===== 构建产物（均可重建，禁手改） =====
+server/dist/
+client/dist/
+dist/
+
+# ===== 日志 / 临时运行物（14+ 个 *.log，纯临时，已清理） =====
+*.log
+.*.log
+
+# ===== 环境变量 / 密钥 =====
+.env
+.env.local
+.env.*.local
+
+# ===== 数据（可重建：init-db + 真实爬取；含 178MB crawl-results + sqlite db） =====
+data/
+
+# ===== OS / 编辑器 =====
+.DS_Store
+Thumbs.db
+*.swp
+
+# ===== 一次性探针脚本（根目录遗留） =====
+probe_src.cjs
+
+# ===== 已移除代码的归档快照 =====
+docs/archive/
+
+# ===== 验证 / 构建临时物（scripts 验证临时库 + vite/vitest 时间戳产物，禁止入库） =====
+scripts/.*-tmp.db
+scripts/.*-tmp.db-shm
+scripts/.*-tmp.db-wal
+scripts/.*.txt
+*.timestamp-*.mjs
+*.tsbuildinfo

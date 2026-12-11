@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopifyAtlas · 竞品情报</title>
+    <script>
+      // 主题首屏初始化（防 FOUC）—— 必须内联（样式加载前执行）。
+      // 契约镜像自 src/theme/core.ts：STORAGE_KEY='ci:theme' / DATA_ATTRIBUTE='data-theme' / THEME_MODES。
+      // 改契约时同步此处；theme/core.ts 的 reconcile() 会在组件挂载时以真相源校正，故镜像落后不会造成状态漂移。
+      // 关键：data-theme 写的是【解析后的实际明暗】，system 也解析成 light/dark，
+      // 与 core.ts paint() 同构，使 CSS 只需一份 html[data-theme='dark'] 定义。
+      try {
+        var t = localStorage.getItem('ci:theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      // 配置首屏投影（防 FOUC）—— 契约镜像自 src/config/core.ts 的 CONFIG_KEYS。
+      // 与 config/core.ts reconcile() 同构；组件挂载时再次校正。
+      try {
+        var locale = localStorage.getItem('ci:locale') || 'zh';
+        var accent = localStorage.getItem('ci:accent') || 'brick';
+        var font = localStorage.getItem('ci:font') || 'site';
+        document.documentElement.setAttribute('data-locale', locale);
+        document.documentElement.setAttribute('data-accent', accent);
+        document.documentElement.setAttribute('data-font', font);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

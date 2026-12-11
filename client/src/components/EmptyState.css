@@ -1,0 +1,168 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+  border: 1px dashed #e5e7eb;
+  margin: 16px 0;
+}
+
+.empty-state-icon {
+  margin-bottom: 16px;
+}
+
+.empty-state-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 8px;
+}
+
+.empty-state-desc {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 20px;
+  max-width: 480px;
+  line-height: 1.5;
+}
+
+.empty-state-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  text-align: left;
+  width: 100%;
+  max-width: 400px;
+}
+
+.empty-state-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #00A0E9;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.step-text {
+  line-height: 1.4;
+}
+
+.empty-state-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Demo Banner */
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.demo-banner-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.demo-banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-banner-content h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0369a1;
+}
+
+.demo-banner-content p {
+  margin: 0;
+  font-size: 13px;
+  color: #0284c7;
+}
+
+.demo-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 编辑部按钮：主按钮绛红实底，次按钮暖纸描边，幽灵按钮暖灰 */
+.btn-primary {
+  background: var(--paper-accent);
+  color: var(--paper-card);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn-outline {
+  background: var(--paper-card);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-line);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--paper-rail);
+  border-color: var(--paper-muted);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--paper-muted);
+}
+.btn-ghost:hover {
+  color: var(--paper-ink);
+  background: var(--paper-chip);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}

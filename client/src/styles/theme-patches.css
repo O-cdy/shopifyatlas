@@ -1,0 +1,48 @@
+/* ========================================
+   主题兼容补丁层（Theme compatibility patches）
+   ========================================
+   定位：技术债隔离区，与主样式正交。
+   少数历史组件仍用硬编码白底/冷灰（表格头、筛选 pill、区域标签等），
+   无法自动跟随 [data-theme] 变量。本文件在深色主题下把它们压成暖墨变量。
+   生命周期：每把一个硬编码组件改为 var(--paper-*)，就删除此处对应规则。
+   当本文件清空，即可移除 global.css 的 @import。新增组件一律直接用 token，
+   不在此处加规则 —— 这是保持长期可拓展的纪律。
+
+   注：system-dark 由 theme/core.ts 解析后写入 data-theme='dark'，
+   与显式 dark 共用上面同一组选择器，无需 @media 重复块。
+   ======================================== */
+
+html[data-theme='dark'] .product-table thead th,
+html[data-theme='dark'] .dv-table thead th,
+html[data-theme='dark'] .table-scroll table thead th,
+html[data-theme='dark'] .data-table thead th {
+  background: var(--paper-chip);
+  box-shadow: 0 1px 0 var(--paper-line);
+  color: var(--paper-ink);
+}
+html[data-theme='dark'] .product-table tbody tr:hover,
+html[data-theme='dark'] .dv-table tbody tr:hover,
+html[data-theme='dark'] .table-scroll table tbody tr:hover,
+html[data-theme='dark'] .data-table tbody tr:hover {
+  background-color: var(--paper-nav-on);
+}
+html[data-theme='dark'] .product-table tbody tr,
+html[data-theme='dark'] .dv-table tbody tr,
+html[data-theme='dark'] .table-scroll table tbody tr,
+html[data-theme='dark'] .data-table tbody tr {
+  border-bottom-color: var(--paper-line);
+}
+html[data-theme='dark'] .fb3-pill,
+html[data-theme='dark'] .filter-bar-v3,
+html[data-theme='dark'] .fb3-reset {
+  background: var(--paper-card);
+  border-color: var(--paper-line);
+}
+html[data-theme='dark'] .fb3-select { color: var(--paper-ink); }
+html[data-theme='dark'] .fb3-pill-label { color: var(--paper-muted); }
+html[data-theme='dark'] .region-tag { background: var(--paper-chip); color: var(--paper-ink); border-color: var(--paper-line); }
+html[data-theme='dark'] table th { background: var(--paper-chip); color: var(--paper-ink); }
+html[data-theme='dark'] tr:hover td { background: var(--paper-nav-on); }
+html[data-theme='dark'] .multi-panel,
+html[data-theme='dark'] .time-menu,
+html[data-theme='dark'] .time-panel { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }

@@ -1,0 +1,225 @@
+/* =====================================================
+   设计 Token — 分层调色盘（暖纸编辑部风 · 原创色板）
+   =====================================================
+   架构（产品级模块化 / 热插拔 / 单源）：
+     第 1 层  调色板层  --palette-*：原始色值，不含任何语义，只管好看。
+     第 2 层  语义层    --paper-*：按「角色」引用调色板，组件只允许用这一层。
+                         明暗两主题只改这里，改一处即可整体换肤。
+     第 3 层  别名层    --color-*：旧变量名，指向语义层，兼容存量组件自动换肤。
+     主题覆盖  单一来源：html[data-theme='dark'] 一处定义全部深色语义。
+              显式 dark 与 system-dark 都由 theme/core.ts 的 paint() 解析后写入
+              同一属性，CSS 侧无 @media 双源（改深色只需改这一处）。
+
+   观感原则（站在用户视角）：
+     - 纸张底色不过暖不过黄，米灰即可，长读不腻。
+     - 强调绛红要「沉」得下去，dark 下不要发光刺眼。
+     - 层次靠分隔线与字阶，阴影只做最轻的深度提示。
+     - 数字统一 tabular-nums，阅读稳定。
+
+   契约（与 theme/core.ts 保持一致）：
+     html[data-theme='light'|'dark']，无属性 = system。
+   ===================================================== */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* ---- 第 1 层 · 调色板（纯色值，无语义） ---- */
+  --palette-paper:      #f5f2ec;   /* 页面底：米灰纸 */
+  --palette-surface:    #fdfcf9;   /* 卡片面：暖白 */
+  --palette-surface-2:  #f7f4ee;   /* 次级面 / 侧栏 / 悬浮底 */
+  --palette-embed:      #efeae0;   /* 内嵌块 / chip / 输入底色 */
+  --palette-ink:        #211d18;   /* 主文字：暖墨 */
+  --palette-ink-2:      #6e665a;   /* 次级文字：棕灰 */
+  --palette-ink-3:      #9a9082;   /* 弱文字：浅棕灰 */
+  --palette-line:       #e6dfd2;   /* 分隔线：浅米 */
+  --palette-line-2:     #efe9dd;   /* 最浅分隔 */
+  --palette-accent:     #a13f2a;   /* 强调：收敛的绛红 */
+  --palette-accent-2:   #c0583e;   /* 强调 hover */
+  --palette-accent-3:   #80301f;   /* 强调 active/深 */
+  --palette-accent-bg:  #f4dfd6;   /* 强调浅底 */
+  --palette-ok:         #3d6b35;   /* 成功：橄榄绿 */
+  --palette-ok-bg:      #e9efe0;
+  --palette-warn:       #b26a1f;   /* 警告：琥珀棕 */
+  --palette-warn-bg:    #f5ead5;
+  --palette-danger:     #b3362a;   /* 危险：砖红 */
+  --palette-danger-bg:  #f5ddd8;
+  --palette-info:       #4b6e8c;   /* 信息：雾蓝 */
+  --palette-info-bg:    #e3ebf0;
+  --palette-phase-init: #4f4ba8;   /* 阶段·初始化：灰靛 */
+  --palette-phase-init-bg: #eae8f3;
+  --palette-phase-analy: #8a4fae;  /* 阶段·分析：灰紫 */
+  --palette-phase-analy-bg: #f1e7f2;
+
+  /* ---- 第 2 层 · 语义层（组件只用这一层） ---- */
+  --paper-bg:          var(--palette-paper);
+  --paper-card:        var(--palette-surface);
+  --paper-font:        'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;  /* 字体由 config-overrides.css 按 data-font 覆盖 */
+  --paper-rail:        var(--palette-surface-2);
+  --paper-chip:        var(--palette-embed);
+  --paper-input:       #ffffff;
+  --paper-ink:         var(--palette-ink);
+  --paper-muted:       var(--palette-ink-2);
+  --paper-faint:       var(--palette-ink-3);
+  --paper-line:        var(--palette-line);
+  --paper-line-2:      var(--palette-line-2);
+  --paper-nav-on:      #eae4d8;     /* 导航选中底：比 chip 略深 */
+  --paper-tag:         #f1ede5;
+  --paper-tag-ink:     var(--palette-ink-2);
+  --paper-accent:      var(--palette-accent);
+  --paper-accent-hover: var(--palette-accent-2);
+  --paper-accent-soft: var(--palette-accent-bg);
+  --paper-ok:          var(--palette-ok);
+  --paper-ok-bg:       var(--palette-ok-bg);
+  --paper-warn:        var(--palette-warn);
+  --paper-warn-bg:     var(--palette-warn-bg);
+  --paper-danger:      var(--palette-danger);
+  --paper-danger-bg:   var(--palette-danger-bg);
+  --paper-info:        var(--palette-info);
+  --paper-info-bg:     var(--palette-info-bg);
+  --paper-phase-init:      var(--palette-phase-init);
+  --paper-phase-init-bg:   var(--palette-phase-init-bg);
+  --paper-phase-analy:     var(--palette-phase-analy);
+  --paper-phase-analy-bg:  var(--palette-phase-analy-bg);
+  /* 序列配色 1-6（品类分布等非品牌序列；引用已有色 → 深浅自动适配，单源） */
+  --paper-series-1: var(--brand-bluetti);
+  --paper-series-2: var(--palette-accent);
+  --paper-series-3: var(--palette-warn);
+  --paper-series-4: var(--brand-anker);
+  --paper-series-5: var(--palette-phase-analy);
+  --paper-series-6: var(--palette-info);
+
+  /* ---- 第 3 层 · 别名层（兼容旧变量，自动换肤） ---- */
+  --color-primary:        var(--paper-accent);
+  --color-primary-hover:  var(--paper-accent-hover);
+  --color-primary-light:  var(--paper-accent-soft);
+  --color-primary-dark:   var(--palette-accent-3);
+  --color-success:        var(--paper-ok);
+  --color-warning:        var(--paper-warn);
+  --color-danger:         var(--paper-danger);
+  --color-info:           var(--paper-info);
+
+  --color-text-primary:   var(--paper-ink);
+  --color-text-secondary: var(--paper-muted);
+  --color-text-muted:     var(--paper-faint);
+  --color-text-inverse:   #fdfcf9;
+  --color-bg:             var(--paper-bg);
+  --color-bg-card:        var(--paper-card);
+  --color-bg-secondary:   var(--paper-rail);
+  --color-bg-hover:       var(--paper-nav-on);
+  --color-bg-dark:        #2c2721;
+  --color-bg-sidebar:     var(--paper-rail);
+  --color-border:         var(--paper-line);
+  --color-border-light:   var(--paper-line-2);
+  --color-border-focus:   var(--paper-accent);
+
+  /* ---- 形态 ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(33, 29, 24, 0.06);
+  --shadow-md: 0 4px 12px rgba(33, 29, 24, 0.10);
+  --shadow-lg: 0 12px 32px rgba(33, 29, 24, 0.16);
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+  --sidebar-width: 248px; --header-height: 56px; --max-content-width: 1760px;
+  --card-padding: 20px; --card-padding-sm: 16px;
+
+  /* ---- 品牌色（品牌分布条，浅色） ---- */
+  --brand-bluetti:   #1f7ab0;
+  --brand-jackery:   #c9971a;
+  --brand-ecoflow:   #d95420;
+  --brand-anker:     #1f9e8c;
+  --brand-keychron:  #b3452c;
+
+  /* ---- 任务状态 ---- */
+  --status-pending:     #9a9082;
+  --status-running:     #b26a1f;
+  --status-completed:   #3d6b35;
+  --status-failed:      #b3362a;
+  --status-cancelled:   #8a6d4a;
+
+  /* ---- 竞争优势（浅色：胜=绿、劣=红，涨红跌绿语义同源） ---- */
+  --advantage-high:   #3d6b35;
+  --advantage-medium: #b26a1f;
+  --advantage-low:    #b3362a;
+
+  --transition-fast: 150ms ease; --transition-normal: 250ms ease; --transition-slow: 350ms ease;
+}
+
+/* =====================================================
+   深色主题 — 唯一定义（显式 dark 与 system-dark 共用）
+   core.ts 的 paint() 把 system 解析成实际明暗写入 data-theme，
+   因此这里不需要 @media —— 所有深色都走这一个选择器，零双源。
+   ===================================================== */
+html[data-theme='dark'] {
+    color-scheme: dark;
+
+    /* 第 1 层 · 深色调色板（暖墨，不发光） */
+    --palette-paper:      #141210;
+    --palette-surface:    #201d19;
+    --palette-surface-2:  #1a1714;
+    --palette-embed:      #2a2621;
+    --palette-ink:        #ede6d9;
+    --palette-ink-2:      #b0a596;
+    --palette-ink-3:      #857a6b;
+    --palette-line:       #38322a;
+    --palette-line-2:     #2e2923;
+    --palette-accent:     #e08a72;
+    --palette-accent-2:   #eda088;
+    --palette-accent-3:   #c16b52;
+    --palette-accent-bg:  #3d281e;
+    --palette-ok:         #9fc57f;
+    --palette-ok-bg:      #2a3322;
+    --palette-warn:       #e0a96a;
+    --palette-warn-bg:    #3a2e20;
+    --palette-danger:     #e08a7a;
+    --palette-danger-bg:  #3d2620;
+    --palette-info:       #8fb3d4;
+    --palette-info-bg:    #24313d;
+    --palette-phase-init: #a9a1e0;
+    --palette-phase-init-bg: #262238;
+    --palette-phase-analy: #c29ad4;
+    --palette-phase-analy-bg: #302338;
+
+    /* 第 2 层 · 语义层（同一批角色，只是换引用值） */
+    --paper-bg:          var(--palette-paper);
+    --paper-card:        var(--palette-surface);
+    --paper-rail:        var(--palette-surface-2);
+    --paper-chip:        var(--palette-embed);
+    --paper-input:       #262219;
+    --paper-ink:         var(--palette-ink);
+    --paper-muted:       var(--palette-ink-2);
+    --paper-faint:       var(--palette-ink-3);
+    --paper-line:        var(--palette-line);
+    --paper-line-2:      var(--palette-line-2);
+    --paper-nav-on:      #322c25;
+    --paper-tag:         #322c25;
+    --paper-tag-ink:     #e6dcc9;
+    --paper-accent:      var(--palette-accent);
+    --paper-accent-hover: var(--palette-accent-2);
+    --paper-accent-soft: var(--palette-accent-bg);
+    --paper-ok:          var(--palette-ok);
+    --paper-ok-bg:       var(--palette-ok-bg);
+    --paper-warn:        var(--palette-warn);
+    --paper-warn-bg:     var(--palette-warn-bg);
+    --paper-danger:      var(--palette-danger);
+    --paper-danger-bg:   var(--palette-danger-bg);
+    --paper-info:        var(--palette-info);
+    --paper-info-bg:     var(--palette-info-bg);
+
+    /* 第 3 层 · 别名层深色覆盖 */
+    --color-primary-hover:  var(--palette-accent-2);
+    --color-primary-dark:   var(--palette-accent-3);
+    --color-text-inverse:   #141210;
+    --color-bg-dark:        #0e0c0a;
+    --brand-jackery:  #e3c658;
+    --brand-ecoflow:  #f08a5e;
+    --brand-anker:    #5cc0ae;
+    --brand-keychron: #e08a72;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+}

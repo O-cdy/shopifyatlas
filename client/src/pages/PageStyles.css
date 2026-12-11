@@ -1,0 +1,452 @@
+/* ========================================
+   产品数据页面样式
+   ======================================== */
+
+.products-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* F1: 产品表区域标签 */
+.region-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #e0f2fe;
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+}
+.region-tag--us { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.region-tag--eu { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+.region-tag--de { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.region-tag--jp { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+.region-tag--uk { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.region-tag--au { background: #fefce8; color: #a16207; border-color: #fde68a; }
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  min-width: 160px;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+}
+
+.search-input {
+  min-width: 240px;
+}
+
+.brand-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.page-info {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.btn-link {
+  background: none;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--color-primary);
+}
+
+.btn-link:hover { text-decoration: underline; }
+
+.action-buttons { display: flex; gap: 4px; }
+
+/* 价格分析页面 */
+.price-analysis-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.analysis-intro h3 { margin-bottom: 8px; }
+.analysis-intro p { color: var(--color-text-secondary); margin-bottom: 12px; }
+.analysis-dimensions { padding-left: 20px; color: var(--color-text-secondary); }
+.analysis-dimensions li { margin-bottom: 6px; }
+
+.price-matrix-section { margin-top: var(--space-lg); }
+.price-matrix-section h4 { margin-bottom: 12px; }
+
+.matrix-table th,
+.matrix-table td {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.matrix-table th:first-child,
+.matrix-table td:first-child {
+  text-align: left;
+}
+
+.advantage-high,
+.advantage-medium,
+.advantage-low {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.advantage-high { background: #D1FAE5; color: #059669; }
+.advantage-medium { background: #FEF3C7; color: #D97706; }
+.advantage-low { background: #FEE2E2; color: #DC2626; }
+
+.charts-placeholder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
+/* 爬取管理页面 */
+.crawl-management-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.crawl-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.active-task-panel {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+/* 报告中心页面 */
+.reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.report-actions-bar {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.format-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.format-html { background: #DBEAFE; color: #2563EB; }
+.format-pdf { background: #FEE2E2; color: #DC2626; }
+.format-md { background: #E9D5FF; color: #7C3AED; }
+
+/* ========================================
+   R2：响应式自适应
+   确保窄窗口下表格可横向滚动、筛选器换行、网格收缩
+   ======================================== */
+
+/* 通用表格滚动容器：窄屏下表格横向滚动而非撑破布局 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll table {
+  min-width: 600px; /* 保证表格内容有最小宽度，窄屏时滚动而非挤压 */
+}
+
+/* R2：卡片内表格通用兜底 —— 确保多列表格在窄屏横向滚动而非变形 */
+.card > table,
+.card table.data-table {
+  min-width: 600px;
+}
+
+/* 产品表专用：列数多（10列），需冻结+滚动 */
+.product-table-wrapper {
+  overflow: auto; /* 同时启用纵横滚动，为 sticky 提供滚动定位上下文 */
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-light);
+  max-height: 65vh; /* 限制高度，触发表头冻结效果 */
+}
+.product-table-wrapper .product-table {
+  min-width: 850px; /* 保证多列表格不被压缩 */
+}
+
+/*
+ * ══════════════════════════════════════
+ * 全局表格规范（所有模块统一基线）
+ * ══════════════════════════════════════
+ * 目标：表头冻结 / 行高呼吸感 / 响应式滚动
+ *
+ * 关键：sticky 必须设在 <th> 元素上（非 <thead>），
+ *       且滚动容器必须有 overflow:auto + max-height
+ */
+
+/* ★ 核心：表头冻结 —— 每个单元格独立 sticky */
+.product-table thead th,
+.dv-table thead th,
+.table-scroll table thead th,
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8f9fa; /* 不透明背景防透穿 */
+  box-shadow: 0 1px 0 #e2e8f0;
+  padding: 10px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* A2：产品表头可点击排序 */
+.th-sortable { cursor: pointer; transition: color .12s ease; }
+.th-sortable:hover { color: #00A0E9 !important; }
+
+/* 表格行 —— 统一呼吸感与 hover 效果 */
+.product-table tbody tr,
+.dv-table tbody tr,
+.table-scroll table tbody tr,
+.data-table tbody tr {
+  transition: background-color .12s ease;
+  border-bottom: 1px solid #f1f3f5;
+}
+.product-table tbody tr:hover,
+.dv-table tbody tr:hover,
+.table-scroll table tbody tr:hover,
+.data-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+.product-table tbody td,
+.dv-table tbody td,
+.table-scroll table tbody td,
+.data-table tbody td {
+  padding: 10px 8px; /* 行高增加，呼吸感 */
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+/* 筛选栏：窄屏下各控件占满行宽 */
+@media (max-width: 768px) {
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-sm);
+  }
+  .filter-bar .filter-input,
+  .filter-bar .filter-select,
+  .filter-bar input,
+  .filter-bar select {
+    width: 100%;
+    min-width: 0;
+  }
+  .filter-bar .btn {
+    width: 100%;
+  }
+}
+
+/* ==================== 筛选栏 v3（紧凑两行式） ====================
+ *  Row1: 搜索框 + 结果计数 + 重置（有筛选时才显示）
+ *  Row2: 所有下拉 Pill 内联流式排列（flex-wrap 自动换行）
+ *  设计灵感：GitHub Issues / Jira 数据列表
+ */
+.filter-bar-v3 {
+  position: sticky; /* P2-a: 滚动长列表时筛选栏常驻于 sticky 页头下方 */
+  top: var(--header-height, 56px);
+  z-index: 20; /* < 页头 z-index:50，确保页头遮挡优先 */
+  background: var(--color-surface, #f9fafb);
+  border: 1px solid var(--color-border-light, #e2e8f0);
+  border-radius: 10px;
+  padding: 16px 20px; /* 增加内边距，确保呼吸感 */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); /* 吸顶时与下方内容做轻微视觉分隔 */
+}
+
+.fb3-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px; /* 搜索行与筛选行的间距 */
+}
+.fb3-top .filter-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  padding: 9px 12px; /* 搜索框内边距 */
+}
+.fb3-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #0284c7);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.fb3-reset {
+  background: none;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+  font-size: 12.5px;
+  padding: 5px 14px; /* 重置按钮内边距 */
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s;
+}
+.fb3-reset:hover { border-color: #9ca3af; color: #374151; background: #f3f4f6; }
+
+/* 第二行：Pill 流式排列 */
+.fb3-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px; /* 行间距12px / 列间距14px — 确保呼吸感 */
+}
+
+/* 每个 Pill = 标签 + 下拉 */
+.fb3-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; /* 标签与下拉间距 */
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  padding: 5px 5px 5px 13px; /* Pill 内边距增大 */
+  transition: border-color .15s, box-shadow .15s;
+}
+.fb3-pill:focus-within {
+  border-color: var(--color-primary, #0284c7);
+  box-shadow: 0 0 0 2px rgba(2,132,199,.1);
+}
+.fb3-pill-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #6b7280;
+  white-space: nowrap;
+  user-select: none;
+}
+.fb3-select {
+  appearance: auto;
+  -webkit-appearance: menulist;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f2937;
+  cursor: pointer;
+  padding: 5px 22px 5px 6px; /* 下拉框内边距 */
+  min-width: 76px; /* 最小宽度 */
+  outline: none;
+  white-space: nowrap;
+}
+.fb3-select option {
+  font-weight: normal;
+}
+
+/* 响应式：三档断点确保 Pill 自然换行 */
+/* 中屏（~1200px）：Pill 开始换行，避免挤压 */
+@media (max-width: 1200px) {
+  .fb3-row { gap: 6px 8px; }
+  .fb3-pill { padding: 3px 3px 3px 9px; }
+  .fb3-pill-label { font-size: 11px; }
+  .fb3-select { min-width: 64px; font-size: 12.5px; }
+}
+/* 平板（~900px）：Pill 半宽 */
+@media (max-width: 900px) {
+  .fb3-top { flex-wrap: wrap; }
+  .fb3-count { order: -1; width: 100%; }
+  .fb3-row { gap: 8px; }
+  .fb3-pill { min-width: calc(50% - 4px); flex: 1 1 calc(50% - 4px); }
+  .fb3-pill .fb3-select { flex: 1; }
+}
+/* 手机（~640px）：全宽堆叠 */
+@media (max-width: 640px) {
+  .filter-bar-v3 { padding: 12px 14px; }
+  .fb3-top { flex-direction: column; align-items: stretch; }
+  .fb3-count { text-align: center; }
+  .fb3-reset { align-self: center; }
+  .fb3-row { flex-direction: column; gap: 6px; }
+  .fb3-pill { width: 100%; justify-content: space-between; }
+}
+
+/* 卡片网格：窄屏收缩为单列 */
+@media (max-width: 640px) {
+  .charts-placeholder,
+  .metric-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 内容区间距：窄屏减小留白 */
+@media (max-width: 640px) {
+  .products-page,
+  .price-analysis-page,
+  .crawl-management-page,
+  .reports-page {
+    gap: var(--space-md);
+  }
+}
+
+/* 模态弹窗：窄屏下全宽、降低最大高度 */
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 0;
+  }
+  .modal-content {
+    border-radius: 0;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 100vh;
+    min-height: 100vh;
+  }
+}
+
+/* 标题：窄屏下缩小字号 */
+@media (max-width: 640px) {
+  h2 { font-size: 18px; }
+  h3 { font-size: 15px; }
+}

@@ -1,0 +1,38 @@
+/* ============================================================
+   响应式自适应网格工具类（P3-2 收敛单源）
+   ------------------------------------------------------------
+   替代散落在各组件的 inline `minmax(Npx, 1fr)` 网格声明，
+   统一在超窄屏（≤480px）退化为单列，消除横向溢出。
+   每个工具类仅声明 display + grid-template-columns，
+   具体的 gap / margin 仍由各调用处的内联 style 控制，互不耦合。
+   ============================================================ */
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.grid-cards-340 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+}
+
+.grid-cards-320 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.grid-stat-160 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+/* 超窄屏：任何自适应网格退化为单列，避免 minmax 最小值撑破视口 */
+@media (max-width: 480px) {
+  .grid-cards,
+  .grid-cards-340,
+  .grid-cards-320,
+  .grid-stat-160 {
+    grid-template-columns: 1fr !important;
+  }
+}

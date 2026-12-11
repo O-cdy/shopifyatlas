@@ -1,0 +1,184 @@
+/* ============================================================
+ * 共享统计组件样式（stats.css）— 单一真相源
+ *
+ * 汇集此前散落在 DataViewer.css / Dashboard.css 的统计类样式：
+ *   - 概览摘要条：.pc-overview*
+ *   - 内联统计栏：.dv-stats-bar / .dv-stat-hero* / .dv-stat-divider / .dv-stat-group* / .dv-goto-products / .dv-stat-more
+ *   - 分布列表：.dist-list* / .dist-row* / .dist-name / .dist-count / .dist-bar*
+ *
+ * 由 main.tsx 全局引入，供 MiniStat / StatGroup / DistributionBar 及其消费方复用。
+ * 迁移自原文件，规则 verbatim 保持视觉等价。
+ * ============================================================ */
+
+/* ---- 可折叠概览摘要条 ---- */
+.pc-overview {
+  margin: 6px 0 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper-card);
+}
+
+.pc-overview__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  background: var(--paper-rail);
+  border: none;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--paper-muted);
+  text-align: left;
+  user-select: none;
+}
+
+.pc-overview__toggle:hover { background: var(--paper-nav-on); }
+
+.pc-overview__chevron {
+  font-size: 11px;
+  color: var(--paper-faint);
+  transition: transform 0.25s ease;
+  display: inline-flex;
+}
+
+.pc-overview__hero {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--paper-ink);
+  line-height: 1;
+  margin-left: 4px;
+}
+
+.pc-overview__hero-label {
+  font-size: 11.5px;
+  color: var(--paper-faint);
+  font-weight: 500;
+}
+
+.pc-overview__hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--paper-faint);
+  font-weight: 500;
+}
+
+/* ---- 统计摘要栏（横向内联，一行搞定） ---- */
+.dv-stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(to right, var(--paper-rail), var(--paper-bg));
+  border-bottom: 1px solid var(--paper-line-2);
+  flex-wrap: wrap;
+}
+
+/* 总量大数字 */
+.dv-stat-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 70px;
+}
+
+.dv-stat-hero__num {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--paper-ink);
+  line-height: 1;
+}
+
+.dv-stat-hero__label {
+  font-size: 12px;
+  color: var(--paper-muted);
+  font-weight: 500;
+}
+
+/* 分隔线 */
+.dv-stat-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--paper-line);
+  flex-shrink: 0;
+}
+
+/* 分组标签 + 内联 MiniStat */
+.dv-stat-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dv-stat-group__title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--paper-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+
+/* 分组溢出折叠提示（+N） */
+.dv-stat-more {
+  font-size: 11px;
+  color: var(--paper-faint);
+}
+
+/* 跳转按钮 */
+.dv-goto-products {
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---- 分布列表（名称 + 计数 + 占比条）---- */
+.dist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dist-list--compact {
+  gap: 5px;
+}
+
+.dist-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dist-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.dist-name { font-weight: 500; color: var(--color-text-primary); }
+.dist-count { font-weight: 600; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+
+.dist-bar {
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-secondary);
+  overflow: hidden;
+}
+
+.dist-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  transition: width var(--transition-normal);
+}
+
+.dist-bar-fill.brand-bluetti { background: var(--brand-bluetti); }
+.dist-bar-fill.brand-jackery { background: var(--brand-jackery); color: #333; }
+.dist-bar-fill.brand-ecoflow { background: var(--brand-ecoflow); }
+.dist-bar-fill.brand-anker   { background: var(--brand-anker); }
+/* N9 修复：brandClass("Anker Solix") 生成 brand-ankersolix，原 CSS 无此规则致降级为默认蓝 */
+.dist-bar-fill.brand-ankersolix { background: var(--brand-anker); color: #1f2937; }

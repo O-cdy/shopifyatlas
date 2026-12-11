@@ -1,0 +1,330 @@
+/* ========================================
+   布局组件样式
+   ======================================== */
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* 侧边栏 */
+.layout-sidebar {
+  width: var(--sidebar-width);
+  background: var(--paper-rail);
+  color: var(--paper-ink);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: width var(--transition-normal);
+  overflow: hidden;
+}
+
+.sidebar-collapsed .layout-sidebar {
+  width: 64px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--paper-line);
+  height: var(--header-height);
+  flex: none;
+}
+
+/* 折叠态：字标与折叠按钮纵向居中排列 */
+.sidebar-collapsed .sidebar-header {
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  height: auto;
+  min-height: var(--header-height);
+}
+
+/* 编辑部字标：绛红方框 + 衬线字母，呼应参考页 .mark */
+.sidebar-logo {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid var(--paper-accent);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--paper-accent);
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--paper-ink);
+}
+
+/* 侧栏底部主题切换容器 */
+.sidebar-foot {
+  margin-top: auto;
+  padding: 10px 2px 4px;
+  border-top: 1px solid var(--paper-line);
+}
+
+.sidebar-collapsed .sidebar-foot {
+  padding: 10px 0 4px;
+}
+
+/* 导航 */
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 编辑部导航：暖底 hover / active，无彩色发光；选中态右侧加绛红圆点 */
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  color: var(--paper-muted);
+  background: transparent;
+  border-radius: 10px;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.nav-item:hover {
+  background: var(--paper-chip);
+  color: var(--paper-ink);
+}
+
+.nav-item.active {
+  background: var(--paper-nav-on);
+  color: var(--paper-ink);
+  font-weight: 600;
+}
+
+.nav-item.active::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--paper-accent);
+  margin-left: auto;
+  flex: none;
+}
+
+.sidebar-collapsed .nav-item.active::after {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+
+.sidebar-collapsed .nav-item {
+  justify-content: center;
+  padding: 10px;
+}
+
+/* 折叠按钮：内联于 header 尾部的小图标按钮，与暖纸 rail 同族 */
+.sidebar-toggle {
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--paper-faint);
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.sidebar-toggle:hover {
+  background: var(--paper-chip);
+  border-color: var(--paper-line);
+  color: var(--paper-accent);
+}
+
+.sidebar-toggle:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 1px;
+}
+
+/* 折叠态：按钮不再 margin-left:auto（纵排居中即可） */
+.sidebar-collapsed .sidebar-toggle {
+  margin-left: 0;
+}
+
+/* 主内容区 */
+.layout-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin-left var(--transition-normal);
+}
+
+.sidebar-collapsed .layout-main {
+  margin-left: 64px;
+}
+
+/* 顶部栏 */
+.layout-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-lg);
+  background: var(--color-bg-card);
+  border-bottom: 1px solid var(--color-border-light);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.header-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* M1-A1/A2/A3：WS 状态指示灯容器 + 手动重连按钮 */
+.ws-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-reconnect-btn {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--status-failed, #DC2626);
+  background: transparent;
+  color: #DC2626;
+  cursor: pointer;
+  transition: background var(--transition-fast, 0.15s);
+}
+
+.ws-reconnect-btn:hover {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+/* 内容区域 */
+.layout-content {
+  flex: 1;
+  padding: var(--space-lg);
+  max-width: var(--max-content-width);
+  width: 100%;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* 移动端抽屉式侧边栏（≤900px 收起为抽屉，解决窄屏横向溢出） */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 250;
+}
+
+.header-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  margin-right: 12px;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  /* 移动端抽屉恒为全宽：覆盖桌面 .sidebar-collapsed .layout-sidebar（特异性 0,2,0） */
+  .layout-sidebar,
+  .sidebar-collapsed .layout-sidebar {
+    transform: translateX(-100%);
+    transition: transform var(--transition-normal);
+    z-index: 300;
+    width: var(--sidebar-width);
+    box-shadow: var(--shadow-lg);
+  }
+  .layout.mobile-open .layout-sidebar {
+    transform: translateX(0);
+  }
+  .layout-main {
+    margin-left: 0 !important;
+  }
+  .sidebar-toggle {
+    display: none;
+  }
+  /* 移动端抽屉态：header 恢复横排（覆盖桌面折叠态可能带来的纵排） */
+  .layout-sidebar .sidebar-header {
+    flex-direction: row;
+    height: var(--header-height);
+    min-height: 0;
+    padding: 20px 16px;
+  }
+  .header-menu-btn {
+    display: inline-flex;
+    flex: none;
+    margin-right: 12px;
+  }
+  .header-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sidebar-backdrop {
+    display: block;
+  }
+  /* R2：窄屏减小内容区内边距，最大化可用空间 */
+  .layout-content {
+    padding: var(--space-md);
+  }
+}
+
+@media (min-width: 901px) {
+  .sidebar-backdrop {
+    display: none !important;
+  }
+}

@@ -1,0 +1,160 @@
+/* ========================================
+   「更多」配置面板（参考 AIHOT 左下弹出面板）
+   ------------------------------------------------------------
+   定位：从侧栏底部「更多」按钮上方弹出，白卡、细边框、紧凑 segmented。
+   全部用 --paper-* 语义 token，深浅主题自动适配。
+   ======================================== */
+
+.settings-panel {
+  position: absolute;
+  left: 12px;
+  bottom: 54px;
+  width: 224px;
+  padding: 12px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 120;
+  animation: settings-panel-in 160ms ease-out;
+}
+
+@keyframes settings-panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.settings-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid var(--paper-line);
+  margin-bottom: 8px;
+}
+.settings-panel__login { font-size: 13px; font-weight: 600; color: var(--paper-ink); }
+.settings-panel__hint  { font-size: 10.5px; color: var(--paper-faint); }
+
+/* 每行：标签在上、控件在下（AIHOT 同款紧凑布局） */
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px 4px;
+}
+.settings-row__label { font-size: 11px; font-weight: 600; color: var(--paper-muted); }
+
+/* segmented 控件组 */
+.seg-group {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-full);
+  background: var(--paper-chip);
+}
+.seg-btn {
+  flex: 1;
+  height: 26px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--paper-muted);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.seg-btn svg { width: 15px; height: 15px; }
+.seg-btn:hover { color: var(--paper-ink); }
+.seg-btn.on {
+  background: var(--paper-accent-soft);
+  color: var(--paper-accent);
+}
+.seg-btn:focus-visible { outline: 2px solid var(--paper-accent); outline-offset: -2px; }
+
+/* 主题色圆点 */
+.seg-btn--swatch i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.seg-btn--swatch.on i { box-shadow: 0 0 0 2px var(--paper-accent); }
+
+/* 文字档位（中文 / English） */
+.seg-btn--text { font-size: 11px; font-weight: 500; }
+
+/* 字体下拉（AIHOT 同款胶囊） */
+.settings-select {
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-full);
+  background: var(--paper-chip);
+  color: var(--paper-ink);
+  font-size: 11px;
+  font-family: var(--paper-font);
+  cursor: pointer;
+}
+
+.settings-panel__github {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 4px 2px;
+  border-top: 1px solid var(--paper-line);
+  color: var(--paper-muted);
+  font-size: 11px;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.settings-panel__github:hover { color: var(--paper-accent); }
+
+.settings-panel__close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper-faint);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.settings-panel__close:hover { color: var(--paper-ink); }
+
+/* 侧栏底部的「更多」触发器（参考 AIHOT 左下角胶囊按钮） */
+.more-trigger {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-full);
+  background: var(--paper-nav-on);
+  color: var(--paper-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.more-trigger:hover { background: var(--paper-chip); border-color: var(--paper-accent); }
+.more-trigger svg { width: 14px; height: 14px; }
+.more-trigger.on { border-color: var(--paper-accent); color: var(--paper-accent); }
+
+/* 面板挂载锚点：侧栏底部需要 relative */
+.sidebar-foot--with-more { position: relative; }

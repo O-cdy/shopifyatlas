@@ -1,0 +1,18 @@
+{
+  "name": "@cia/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "跨栈领域常量单一真相源（server + client 共享）",
+  "main": "./dist/domain-constants.js",
+  "types": "./dist/domain-constants.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/domain-constants.d.ts",
+      "default": "./dist/domain-constants.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

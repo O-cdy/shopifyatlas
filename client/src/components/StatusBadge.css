@@ -1,0 +1,59 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-sm { padding: 2px 8px; font-size: 11px; }
+.badge-md { padding: 4px 10px; font-size: 12px; }
+
+/* ====== 任务状态颜色（全部收敛到语义 token，深浅主题自动适配） ====== */
+.status-pending    { background: var(--paper-chip);    color: var(--paper-muted); }
+.status-running    { background: var(--paper-info-bg); color: var(--paper-info); }
+.status-completed  { background: var(--paper-ok-bg);   color: var(--paper-ok); }
+.status-failed     { background: var(--paper-danger-bg); color: var(--paper-danger); }
+.status-cancelled  { background: var(--paper-warn-bg); color: var(--paper-warn); }
+.status-online     { background: var(--paper-ok-bg);   color: var(--paper-ok); }
+.status-offline    { background: var(--paper-chip);    color: var(--paper-faint); }
+
+/* ====== 爬取阶段颜色 ====== */
+.status-init       { background: var(--paper-phase-init-bg); color: var(--paper-phase-init); }
+.status-crawling   { background: var(--paper-info-bg);      color: var(--paper-info); }
+.status-parsing    { background: var(--paper-warn-bg);      color: var(--paper-warn); }
+.status-analyzing  { background: var(--paper-phase-analy-bg); color: var(--paper-phase-analy); }
+.status-reporting  { background: var(--paper-ok-bg);        color: var(--paper-ok); }
+.status-done       { background: var(--paper-ok-bg);        color: var(--paper-ok); }
+.status-error      { background: var(--paper-danger-bg);    color: var(--paper-danger); }
+
+/* ====== 状态点 ====== */
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* 任务状态点 */
+.status-pending-dot, .status-offline-dot  { background: var(--paper-faint); }
+.status-running-dot {
+  background: var(--paper-info);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.status-completed-dot, .status-online-dot, .status-done-dot { background: var(--paper-ok); }
+.status-failed-dot, .status-error-dot         { background: var(--paper-danger); }
+.status-cancelled-dot                        { background: var(--paper-warn); }
+
+/* 爬取阶段点 */
+.status-init-dot      { background: var(--paper-phase-init); }
+.status-crawling-dot  {
+  background: var(--paper-info);
+  animation: pulse-dot 1s ease-in-out infinite;
+}
+.status-parsing-dot   { background: var(--paper-warn); }
+.status-analyzing-dot { background: var(--paper-phase-analy); animation: pulse-dot 1.2s ease-in-out infinite; }
+.status-reporting-dot { background: var(--paper-ok); }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(1.3); }
+}

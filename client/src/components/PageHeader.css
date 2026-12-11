@@ -1,0 +1,34 @@
+/* 统一页面副头部：描述 + 右侧操作区，单行自适应换行 */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.page-header__desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  max-width: 860px;
+}
+
+.page-header__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 移动端：描述与操作上下堆叠，避免挤压 */
+@media (max-width: 640px) {
+  .page-header {
+    align-items: flex-start;
+  }
+  .page-header__right {
+    width: 100%;
+  }
+}

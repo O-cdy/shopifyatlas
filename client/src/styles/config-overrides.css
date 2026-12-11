@@ -1,0 +1,46 @@
+/* ========================================
+   用户配置投影层（主题色 / 字体）
+   ------------------------------------------------------------
+   config/core.ts 把偏好写入 html[data-accent] / html[data-font]；
+   这里只做「覆盖 --palette-accent* 三个原色 + --paper-font」。
+   因为语义层 --paper-accent 引用 --palette-accent，一次覆盖深浅两态全链路换色。
+   热插拔：新增主题色只需加一段 [data-accent='xxx']，零组件改动。
+   ======================================== */
+
+/* ---- 主题色：只覆盖强调原色三阶 + 浅底；语义层自动跟随 ---- */
+html[data-accent='indigo'] {
+  --palette-accent: #455a9c;
+  --palette-accent-2: #5a70b5;
+  --palette-accent-3: #354680;
+  --palette-accent-bg: #e3e7f4;
+}
+html[data-accent='forest'] {
+  --palette-accent: #3d6b52;
+  --palette-accent-2: #54836a;
+  --palette-accent-3: #2e5440;
+  --palette-accent-bg: #e2eee6;
+}
+html[data-accent='amber'] {
+  --palette-accent: #a46a1f;
+  --palette-accent-2: #bd8030;
+  --palette-accent-3: #845117;
+  --palette-accent-bg: #f5e9d6;
+}
+
+/* 深色主题下的强调色覆盖（须比 variables.css 的 [data-theme=dark] 更具体，用双属性选择器） */
+html[data-theme='dark'][data-accent='indigo'] {
+  --palette-accent: #9fb3e8; --palette-accent-2: #b7c7f0; --palette-accent-3: #7d92cc; --palette-accent-bg: #262c42;
+}
+html[data-theme='dark'][data-accent='forest'] {
+  --palette-accent: #94c7a9; --palette-accent-2: #addabd; --palette-accent-3: #71a68a; --palette-accent-bg: #24352b;
+}
+html[data-theme='dark'][data-accent='amber'] {
+  --palette-accent: #e0b878; --palette-accent-2: #ecc994; --palette-accent-3: #c39a58; --palette-accent-bg: #3a3020;
+}
+
+/* ---- 字体：只覆盖一个语义变量，全站字体栈统一切换 ---- */
+:root { --paper-font: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif; }
+html[data-font='serif'] { --paper-font: Georgia, 'Songti SC', 'SimSun', serif; }
+html[data-font='mono']  { --paper-font: 'Cascadia Code', 'SF Mono', 'Consolas', monospace; }
+
+body, button, input, select, textarea { font-family: var(--paper-font); }
