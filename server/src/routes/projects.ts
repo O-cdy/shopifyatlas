@@ -39,12 +39,13 @@ router.post('/', (req: Request, res: Response) => {
     if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ error: '项目名称必填' });
     }
-    if (typeof industry_key !== 'string' || !industry_key.trim()) {
-      return res.status(400).json({ error: '行业模板必填' });
-    }
+    // industry_key 可选，未传时取第一个 industry_config 作为默认行业模板
+    const ikey = (typeof industry_key === 'string' && industry_key.trim())
+      ? industry_key.trim()
+      : ProjectRepository.getFirstIndustryKey();
     const { project, created } = ProjectRepository.create({
       name: name.trim(),
-      industry_key: industry_key.trim(),
+      industry_key: ikey,
       description: typeof description === 'string' ? description : undefined,
       slug: typeof slug === 'string' && slug.trim() ? slug.trim() : undefined,
     });

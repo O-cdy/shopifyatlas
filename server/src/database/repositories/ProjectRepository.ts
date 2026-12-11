@@ -188,6 +188,12 @@ export class ProjectRepository {
     `).get(projectId, brandId) as ProjectBrandRow;
   }
 
+  /** 获取默认行业键（列表中第一个，用于新建项目默认值） */
+  static getFirstIndustryKey(): string {
+    const r = getDb().prepare('SELECT industry_key FROM industry_configs ORDER BY created_at DESC LIMIT 1').get() as { industry_key: string } | undefined;
+    return r?.industry_key ?? 'portable_power';
+  }
+
   /** 未归属品牌池：brands 中无任何 project_brands 记录的品牌 */
   static listUnassignedBrands(): any[] {
     return getDb().prepare(`

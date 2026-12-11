@@ -1,9 +1,10 @@
-/* SidebarProjectSelector — 侧栏第一级项目选择器 */
+/* SidebarProjectSelector — 侧栏第一级项目选择器（P3 产品级重写） */
 .sps-root {
   padding: 0 12px;
   position: relative;
 }
 
+/* ── 主按钮 ── */
 .sps-toggle {
   display: flex;
   align-items: center;
@@ -33,11 +34,6 @@
   box-shadow: 0 0 0 1px var(--paper-accent);
 }
 
-.sps-toggle:disabled {
-  cursor: default;
-  opacity: 0.8;
-}
-
 .sps-name {
   flex: 1;
   overflow: hidden;
@@ -51,33 +47,78 @@
   transition: transform 0.2s;
 }
 
-.sps-placeholder {
-  opacity: 0.6;
-  cursor: default;
+.sps-chevron--up {
+  transform: rotate(180deg);
 }
 
-/* Dropdown */
+/* 加载态 spinner */
+@keyframes sps-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sps-spin {
+  animation: sps-spin 0.8s linear infinite;
+}
+
+.sps-placeholder {
+  opacity: 0.6;
+}
+
+/* 空态——创建按钮 */
+.sps-empty-create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 14px;
+  margin-top: 6px;
+  border: 1px dashed var(--paper-accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--paper-accent);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.sps-empty-create:hover {
+  background: rgba(161, 63, 42, 0.06);
+}
+
+/* ── 下拉列表 ── */
 .sps-dropdown {
   position: absolute;
   left: 12px;
   right: 12px;
   top: 100%;
-  z-index: 10;
+  z-index: 20;
   margin-top: 4px;
   border: 1px solid var(--paper-line);
   border-radius: 10px;
   background: var(--paper-card);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
   overflow: hidden;
-  max-height: 240px;
+  max-height: 320px;
   overflow-y: auto;
 }
 
+.sps-option-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.sps-option-row:hover {
+  background: var(--paper-chip);
+}
+
 .sps-option {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  width: 100%;
+  min-width: 0;
   padding: 9px 14px;
   border: none;
   background: transparent;
@@ -86,11 +127,7 @@
   font-family: inherit;
   font-size: 13px;
   text-align: left;
-  transition: background 0.1s;
-}
-
-.sps-option:hover {
-  background: var(--paper-chip);
+  transition: none;
 }
 
 .sps-option--active {
@@ -118,10 +155,13 @@
   font-size: 11px;
   color: var(--paper-muted);
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .sps-option--new {
-  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
@@ -134,34 +174,99 @@
   background: var(--paper-chip);
 }
 
-/* New project form */
+/* ── 行内操作图标（编辑/删除） ── */
+.sps-option-actions {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.sps-option-row:hover .sps-option-actions {
+  opacity: 1;
+}
+
+.sps-act-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper-muted);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.sps-act-icon:hover {
+  background: var(--paper-card);
+  color: var(--paper-ink);
+}
+
+.sps-act-icon--danger:hover {
+  background: rgba(179, 54, 42, 0.1);
+  color: var(--paper-danger);
+}
+
+/* ── 表单通用 ── */
 .sps-new-form {
   margin-top: 8px;
-  padding: 12px;
+  padding: 14px;
   border: 1px solid var(--paper-line);
   border-radius: 10px;
   background: var(--paper-card);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 
 .sps-new-form-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--paper-accent);
-  margin-bottom: 8px;
+  color: var(--paper-ink);
+  margin-bottom: 10px;
+}
+
+.sps-form-error {
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background: rgba(179, 54, 42, 0.08);
+  color: var(--paper-danger);
+  font-size: 12px;
+}
+
+.sps-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--paper-muted);
+  margin-bottom: 4px;
+  margin-top: 8px;
+}
+
+.sps-field-label:first-of-type {
+  margin-top: 0;
+}
+
+.sps-required {
+  color: var(--paper-danger);
 }
 
 .sps-new-input {
   display: block;
   width: 100%;
-  padding: 6px 8px;
-  margin-bottom: 6px;
+  padding: 7px 9px;
   border: 1px solid var(--paper-line);
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-family: inherit;
   color: var(--paper-ink);
   background: var(--paper-bg);
   box-sizing: border-box;
+  transition: border-color 0.15s;
 }
 
 .sps-new-input:focus {
@@ -170,26 +275,43 @@
   box-shadow: 0 0 0 1px var(--paper-accent);
 }
 
+.sps-new-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  cursor: pointer;
+}
+
 .sps-new-actions {
   display: flex;
   gap: 8px;
-  margin-top: 2px;
+  margin-top: 12px;
 }
 
 .sps-new-btn {
-  padding: 5px 14px;
+  padding: 6px 16px;
   border: 1px solid var(--paper-line);
   border-radius: 6px;
   background: var(--paper-card);
   color: var(--paper-ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-family: inherit;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .sps-new-btn:hover {
   background: var(--paper-chip);
+  border-color: var(--paper-muted);
+}
+
+.sps-new-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .sps-new-btn--primary {
@@ -199,10 +321,39 @@
 }
 
 .sps-new-btn--primary:hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
-.sps-new-btn--primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* 删除确认面板 */
+.sps-delete-confirm {
+  border-color: rgba(179, 54, 42, 0.3);
+  background: rgba(179, 54, 42, 0.03);
+}
+
+.sps-delete-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--paper-danger);
+  margin-bottom: 8px;
+}
+
+.sps-delete-body {
+  font-size: 12px;
+  color: var(--paper-ink);
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.sps-delete-body b {
+  color: var(--paper-danger);
+}
+
+.sps-new-btn--danger {
+  background: var(--paper-danger);
+  color: #fff;
+  border-color: var(--paper-danger);
+}
+
+.sps-new-btn--danger:hover {
+  opacity: 0.92;
 }
