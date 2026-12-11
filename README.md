@@ -1,6 +1,17 @@
-# 竞品情报系统 (Competitive Intelligence Agent)
+# ShopifyAtlas · 竞品情报系统 (Competitive Intelligence Agent)
 
-面向**便携储能电源(移动电源)**行业的竞品情报 Web 应用。对标 **Bluetti(本品)** 与 **Jackery / EcoFlow / Anker Solix(竞品)** 四大品牌，自动爬取官网产品与价格，沉淀每日数据，支持多维度筛选、数据可追溯复核，并生成面向管理层的分析摘要。
+[![GitHub](https://img.shields.io/badge/GitHub-O--cdy%2Fshopifyatlas-181717?logo=github)](https://github.com/O-cdy/shopifyatlas)
+
+> **仓库地址**：https://github.com/O-cdy/shopifyatlas
+
+面向**便携储能电源(移动电源)**行业的竞品情报 Web 应用。对标 **Bluetti(本品)** 与 **Jackery / EcoFlow / Anker Solix / Keychron** 品牌，自动爬取官网产品与价格，沉淀每日数据，支持多维度筛选、数据可追溯复核，并生成面向管理层的分析摘要。
+
+## 界面与个性化（2026-12-11）
+
+- **暖纸编辑部风原创色板**：三级 token 分层（`--palette-*` 原始色 → `--paper-*` 语义 → `--color-*` 兼容别名），明暗双主题解析态单源。
+- **「更多」配置面板**（侧栏左下）：参考 AIHOT 设计，集成语言（中/英）、主题色（绛红/靛蓝/墨绿/琥珀）、字体（网站/衬线/等宽）、外观（浅色/深色/跟随系统）四类切换 + GitHub 链接。
+- **响应式**：375 / 768 / 1440 三档验收无横向溢出；移动端抽屉恒展开态，桌面折叠偏好隔离。
+- 实现细节见 [`DESIGN_CONSTITUTION.md`](./DESIGN_CONSTITUTION.md) 第三条与 §6.1。
 
 > 项目治理见 [`PROJECT_CONSTITUTION.md`](./PROJECT_CONSTITUTION.md)(项目宪法) 与 [`DEVELOPMENT_LOG.md`](./DEVELOPMENT_LOG.md)(开发日志)。
 
