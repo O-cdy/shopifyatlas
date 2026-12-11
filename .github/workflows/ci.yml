@@ -7,7 +7,7 @@ name: CI Merge Gate
 #   1. build:server   —— tsc 编译 shared + server（含 copy-migrations）
 #   2. build:client   —— tsc -b && vite build
 #   3. test:client    —— vitest 单元/集成（111 用例 / 13 文件）
-#   3.5 test:server   —— vitest 单元（127 用例 / 17 文件：dedup 命名空间 / price_history / locale / proxy / 品牌身份 / 可售状态 / 容量千分位 / 同币种可比价 / 产品区域归属 / 站点接入 / 代理挑战降级 / 主机熔断与请求预算 / 发现链路条件缓存 / 共享令牌桶 / 数据验证状态 / 运行时出口 / 日志 URL 脱敏）
+#   3.5 test:server   —— vitest 单元（151 用例 / 18 文件：含 dedup/品牌身份/项目骨架(24)/爬虫核心等）
 #   4. gate           —— 功能验证聚合（15 个 verify 步 + 条件 E2E smoke:ui = 16 步）
 #
 # 说明：smoke:ui（puppeteer E2E 38/38）依赖「后端 3001 + 前端 5173 + 已填充的真实数据库」，

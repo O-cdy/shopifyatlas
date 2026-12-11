@@ -27,6 +27,7 @@ import catalogRouter from './routes/catalog.js';
 import industryConfigsRouter from './routes/industryConfigs.js';
 import settingsRouter from './routes/settings.js';
 import systemRouter from './routes/system.js';
+import projectsRouter from './routes/projects.js';
 import { authMiddleware } from './middleware/auth.js';
 
 export function createApp(): express.Application {
@@ -88,6 +89,8 @@ export function createApp(): express.Application {
   // S2：傻瓜式代理设置（须在 /api catch-all 之前挂载，避免被 catalog 吞掉）
   app.use('/api/settings', settingsRouter);
   app.use('/api/system', systemRouter);
+  // P1：项目（对标课题）组织层
+  app.use('/api/projects', projectsRouter);
   // catalog 兜底捕获剩余 /api/*（brands / sites / discovery / regions）
   app.use('/api', catalogRouter);
 

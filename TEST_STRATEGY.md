@@ -7,7 +7,7 @@
 
 ## D.1 测试框架与配置
 - **client**：`client/package.json` 含 `vitest@^2.1.9` + `jsdom` + `@testing-library/react`/`user-event`/`jest-dom`；scripts：`dev`(vite) / `build`(`tsc -b && vite build`) / `preview` / `test`(vitest run) / `test:watch`。
-- **server**：**已具备测试框架**（旧文档「无测试框架」已作废）：`server/package.json` 含 `test: vitest run`；**17 个测试文件 / 127 用例**。
+- **server**：**已具备测试框架**（旧文档「无测试框架」已作废）：`server/package.json` 含 `test: vitest run`；**18 个测试文件 / 151 用例**。
 - **shared**：仅 `build`（`tsc -p tsconfig.json`），**无测试**。跨栈真相源（`identity.ts`）由 server 侧 `dedupNamespace.test.ts` 间接覆盖。
 - **配置**：`client/vitest.config.ts`（`environment:'jsdom'`、`globals:true`、`setupFiles:'./src/test/setup.ts'`、`css:false`、plugin-react）。无 `jest.config`/`playwright.config`；`smoke:ui` 用裸 `puppeteer`（非 Playwright）。
 
@@ -25,7 +25,7 @@
 | `capacityLabel.test.ts` | 3 | 容量标签格式化 |
 | `formatters.test.ts` | （并入 91 总数） | 价格/日期格式化 |
 
-### D.1.2 server 测试清单（**17 文件 / 127 用例**，实跑 2026-12-11）
+### D.1.2 server 测试清单（**18 文件 / 151 用例**，实跑 2026-12-11）
 | 文件 | 用例 | 覆盖 |
 |---|---|---|
 | `database/__tests__/dedupNamespace.test.ts` | 30 | **dedup_key 命名空间不变式**（#645：P:/H:/U: 优先级 + 纯数字 SKU 反向判据 + 迁移 020/021 幂等） |
@@ -42,11 +42,12 @@
 | `crawler/__tests__/proxyChallengeFallback.test.ts` | 1 | 出口代理自身 `cf-mitigated` 不消耗目标站挑战退避，立即降级直连 |
 | `crawler/__tests__/hostHealth.test.ts` | 5 | 主机级熔断 / Retry-After 解析 / 冷却提示 / 请求预算耗尽快照 |
 | `crawler/__tests__/rateLimitCircuitBreaker.test.ts` | 2 | HTTP 429 首次即停不再重试 / Cloudflare 挑战写 challenged 冷却 |
+| `database/__tests__/projectRepository.test.ts` | 24 | P1：项目 CRUD + project_brands 绑定 + primary 唯一守卫 + 未归属品牌池 |
 
-- **结论**：server 核心（爬虫 / dedup / 迁移 / 品牌身份 / 可售判定 / 容量解析 / 价格口径 / 区域归属 / 站点接入 / 代理挑战降级 / 主机熔断与请求预算 / 发现链路条件缓存 / 共享令牌桶 / 数据验证状态 / 运行时出口 / 日志 URL 脱敏）**已具备自动单测**（127 例），但分析引擎 `PriceAnalyzer`、报告生成、WS 服务端逻辑仍**无自动单测**（见 D.6）。**无 mock server / MSW / 契约测试 / 覆盖率门槛**。
+- **结论**：server 核心（爬虫 / dedup / 迁移 / 品牌身份 / 可售判定 / 容量解析 / 价格口径 / 区域归属 / 站点接入 / 代理挑战降级 / 主机熔断与请求预算 / 发现链路条件缓存 / 共享令牌桶 / 数据验证状态 / 运行时出口 / 日志 URL 脱敏 / **项目骨架与品牌绑定**）**已具备自动单测**（151 例），但分析引擎 `PriceAnalyzer`、报告生成、WS 服务端逻辑仍**无自动单测**（见 D.6）。**无 mock server / MSW / 契约测试 / 覆盖率门槛**。
 
 ## D.2 质量闸门 `scripts/gate.mjs`（功能验证聚合）
-- `scripts/gate.mjs`，与四道构建闸门互补，依赖 `build:server` 产物 `server/dist`；编排 **14** 个功能 verify 步（见 `gate.mjs` STEPS 数组）。
+- `scripts/gate.mjs`，与四道构建闸门互补，依赖 `build:server` 产物 `server/dist`；编排 **15** 个功能 verify 步（见 `gate.mjs` STEPS 数组）。
 - **步骤**：`p1-verify.cjs`(产品 CRUD/导出) → `p2-verify.cjs`(博客独立入库) → `p4-verify.cjs`(报告/分析删除) → `pN1-verify.cjs`(reports.analysis_id 溯源+批量删) → `p0-2-verify.cjs`(生产鉴权中间件) → `p1-1-verify.cjs`(手动 CRUD 端点) → `p1-2-verify.cjs`(DAO 收口尾+快照共享) → `sql-verify.ts`(buildInsert/buildUpdate 单元，根治 R15) → `challenge-policy-verify.ts`(反爬重试有界) → `proxy-config-verify.ts`(代理解析与凭据脱敏) → `storefront-api-verify.ts`(Storefront 门控) → `audit-evaluate-inject.cjs`(浏览器注入回调) → `p3-facet-verify.cjs`(质量分面一致) → `p4-dashboard-quality-align.cjs`(仪表盘/筛选跨视图一致)；之后条件 E2E `smoke:ui`。
 - **隔离运行**：各脚本均自建临时库（复制真实 DB 或全新空库跑全量迁移 **001–022**），`DATABASE_PATH` 指向副本；仅 `pN1` 用**全新空库跑全量迁移** 自洽。
 - **条件性 E2E（三态）**：仅当 `localhost:3001/api/brands` 与 `localhost:5173` 都可达才跑 `smoke:ui`(240s)；未就绪则三态 `SKIPPED`，**仅 `ALLOW_SKIP_SMOKE=1` 允许**，否则计 `FAIL`（关闭"未就绪静默跳过"流程漏洞 PR2）。`smoke:ui` 自身在末尾自校验 `check` 项数 `=== EXPECTED_CHECKS`(38)，误增删 check 会让 smoke 直接失败（防 38/38 漂移）。
@@ -67,7 +68,7 @@
 ## D.4 CI/CD（`.github/workflows/ci.yml`）
 - 唯一 CI：`CI Merge Gate`，触发 `pull_request`+`push` → `main`/`master`；`concurrency` 取消旧运行。
 - 单 job `merge-gate`，`ubuntu-latest`，`timeout-minutes:20`，`PUPPETEER_SKIP_DOWNLOAD:true`。
-- 步骤：Checkout → Setup Node22+npm cache → `npm ci` → **Gate1** `build:server` → **Gate2** `build:client` → **Gate3** `test:client`(vitest **111**) → **Gate3.5** `test:server`(vitest **127**) → **Gate4** `gate`(**16** 步)。
+- 步骤：Checkout → Setup Node22+npm cache → `npm ci` → **Gate1** `build:server` → **Gate2** `build:client` → **Gate3** `test:client`(vitest **111**) → **Gate3.5** `test:server`(vitest **151**) → **Gate4** `gate`(**16** 步)。
 - `smoke:ui` **不进 CI**（无种子数据不稳定，gate 内部跳过）；保留为发布前本地闸门。
 - **无** Dockerfile/docker-compose/.gitlab-ci.yml，无容器化/自动部署。
 - ✅ 数字漂移纪律（2026-09-22 修）：`ci.yml` 注释、本文件、`scripts/audit-docs.cjs` 三处用例/步骤数须一致，由 `npm run audit:docs` 兜底校验。
@@ -83,11 +84,11 @@
 
 ## D.6 测试与联调设计要点及缺口（审查要点）
 1. ~~⚠️ 高风险 CI 缺口（R-总-8）~~ **✅ 已修（2026-07-28 P0-3）**：原 `p1/p2/p4-verify` 首步 `fs.copyFileSync(data/db/intelligence.db, 临时库)`，因 `.gitignore` 忽略 `data/` 会在干净 CI 失败；经 2026-07-30 核查 `scripts/` 已无 `copyFileSync`，`p1/p2/p4` 均已改为自建临时库跑全量迁移 + 合成播种（同 `pN1-verify`）。**本条目所述 CI 必败情形已不存在**，保留仅为历史追溯。
-2. ✅ **部分已补（2026-08）**：server 已建 `test: vitest run`，覆盖 dedup 命名空间(30)/locale(8)/price_history 清洗(4)/productParser(4)/proxy(7)/品牌身份(6)/可售判定(5)/容量千分位(14)/同币种可比价(4)/产品区域归属(6)/站点接入(5)/代理挑战降级(1)/主机熔断与请求预算(8)/发现链路条件缓存(9)/共享令牌桶(3)/数据验证状态(4)/运行时出口(5)/日志 URL 脱敏(4) 共 **127 例**。仍**无自动单测**的：分析引擎(`PriceAnalyzer`/`SchemaInference`)、报告生成(`reportService`/`generateReport`)、WS 服务端逻辑、爬虫主流程(`BaseCrawler`/`GenericShopifyCrawler` 端到端)。`shopifyJsIds` 单测已随死代码清理移除；历史 `audit-display-names.cjs`/`verify-p3b/g1/g2.mjs` 游离验证脚本已于 2026-08-14 文档瘦身作为孤儿删除（未入 gate）。
+2. ✅ **部分已补（2026-08）**：server 已建 `test: vitest run`，覆盖 dedup/迁移/品牌身份/项目骨架(24)/爬虫核心等共 **151 例**。仍**无自动单测**的：分析引擎(`PriceAnalyzer`/`SchemaInference`)、报告生成(`reportService`/`generateReport`)、WS 服务端逻辑、爬虫主流程(`BaseCrawler`/`GenericShopifyCrawler` 端到端)。`shopifyJsIds` 单测已随死代码清理移除。
 3. **WS 双信号/`agent:done` 无自动化验证**：`smoke-ui` 只验证「WS 最终自愈」不验证双信号正确性；无测试验证 `agent:done` 不重复触发/进度完整。
 4. **报告生成内容正确性未校验**：`pN1` 只断言 `generate` 返回 200+落库，不校验 md/html 内容。
 5. **前端测试交互深度浅**：`ProductTable.dynamic.test` 仅渲染断言，未用 `user-event` 模拟交互（虽已装）；真实交互只在 `smoke-ui`（不进 CI）→ 交互层回归仅本地闸门保障。
 6. **无测试覆盖率门槛**：任何脚本无 `coverage` 配置。
 7. **验证资产**：历史 `audit-display-names.cjs`/`verify-p3b/g1/g2.mjs` 游离脚本已于 2026-08-14 作为孤儿删除；若要补强服务端测试，应新建入 `gate` 的 verify 脚本而非恢复孤儿文件。
-8. ✅ **已修（2026-09-22，2026-12-11 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **111/111**、`test:server` **127/127**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
+8. ✅ **已修（2026-09-22，2026-12-11 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **111/111**、`test:server` **151/151**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
 9. ✅ **规则反转（2026-09-22）**：**严禁**使用 `env -u CODEBUDDY_SESSION_ID -u CLAUDE_SESSION_ID` 前缀——实测会造成静默 no-op 的「假绿」。一律裸跑 `build:server` / `build:client` / `test --workspace=client` / `gate`，判定依据为 `dist` 时间戳 + 真实 stdout（stdout 被吞时重定向 `.log` 后读取）。`npm run verify:all` 的 `&&` 链在 Windows 常 stall，拆成独立命令跑。

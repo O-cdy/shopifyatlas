@@ -40,7 +40,7 @@
 1. 三个归一化符号移入 `services/brandKeys.ts`，成为品牌身份唯一模块；`crawlService.ts` 改为单向依赖 + re-export 垫片（外部调用方零改动）。
 2. `scripts/sql-verify.ts` 新增「品牌身份单源闸门」：断言符号只在 brandKeys 定义、且无反向 import，防止复发。
 
-**验证实证**：`build:server` exit 0；`server` 单测 127/127（当前全量）；`gate` 16/16（含 smoke:ui 38/38）；运行时 `toExecBrandKey('Anker Solix')=anker`、`dispName('anker')=Anker Solix` 行为不变；源码 grep 无反向依赖。
+**验证实证**：`build:server` exit 0；`server` 单测 151/151（当前全量）；`gate` 16/16（含 smoke:ui 38/38）；运行时 `toExecBrandKey('Anker Solix')=anker`、`dispName('anker')=Anker Solix` 行为不变；源码 grep 无反向依赖。
 
 ---
 
@@ -269,4 +269,4 @@
 
 ### 6.4 本轮验收
 
-`build:server` exit 0 · `build:client` exit 0 · `test:client` 111/111 · `test:server` 127/127 · `smoke:ui` 38/38 · `gate` 16/16 · `audit:docs` PASS。历史业务数据仍为 0（品牌/站点/行业配置保留），备份在 `data/db/intelligence_bk_preclean_2026-11-30T11-12-26.db`。
+`build:server` exit 0 · `build:client` exit 0 · `test:client` 111/111 · `test:server` 151/151 · `smoke:ui` 38/38 · `gate` 16/16 · `audit:docs` PASS。历史业务数据仍为 0（品牌/站点/行业配置保留），备份在 `data/db/intelligence_bk_preclean_2026-11-30T11-12-26.db`。

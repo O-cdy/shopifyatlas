@@ -14,7 +14,7 @@
 | D-5 | URL→region 单源专项（后端 region 审计 + 22 单测迁移） | 与 #433 deferred 同源 | 需后端 region 语义审计 + 单测迁移，工作量与风险双高；独立专项，不混入本轮 |
 | D-6 | Products 分屏重做 | 单页可用 | 主观收益，无阻塞缺陷 |
 | D-7 | F2 其余前端 CRUD 大铺开（产品/博客/报告/分析手动 Create） | 仅品牌(#439)/报告(#442)已接通内联编辑；`POST /` 端点已在 analysis/reports/products/blogs 存在 | 大投入；其余实体无明确手动创建诉求 |
-| D-8 | server 单测 / smoke 进真实 CI 门禁 | **server 单测已落地**：`test: vitest run` 127 例（17 文件，含 #品牌身份单源 brandIdentity.test.ts 6 例 + 可售状态 salability.test.ts 5 例 + 容量千分位 capacityParsing.test.ts 14 例 + 同币种可比价 comparablePrice.test.ts 4 例 + 产品区域归属 regionFromUrl.test.ts 6 例 + 站点接入 siteOnboarding.test.ts 5 例 + 代理挑战降级 proxyChallengeFallback.test.ts 1 例 + 主机熔断与请求预算 hostHealth/rateLimitCircuitBreaker 8 例 + 发现链路条件缓存 discoveryFetchCache.test.ts 9 例 + 共享令牌桶 hostHealth +3 例 + 数据验证状态 4 例 + 运行时出口 proxyRuntime.test.ts 5 例 + 日志 URL 脱敏 safeLogUrl.test.ts 4 例），且已进 CI（Gate 3.5）；smoke 仍不进 CI | smoke 无种子数据不稳定，维持本地闸门（见 TEST_STRATEGY D.4） |
+| D-8 | server 单测 / smoke 进真实 CI 门禁 | **server 单测已落地**：`test: vitest run` 151 例（18 文件，含品牌身份/可售/容量/价格/区域/站点/代理/熔断/缓存/令牌/验证/出口/脱敏/**项目骨架(24)**），且已进 CI（Gate 3.5）；smoke 仍不进 CI | smoke 无种子数据不稳定，维持本地闸门（见 TEST_STRATEGY D.4） |
 | D-9 | 分析引擎 / 报告生成 / WS 服务端逻辑补自动单测 | 仍无覆盖 | 需先建稳定 fixture；当前靠 gate 的 verify 脚本「事实契约」兜底 |
 
 ## 二、已知挂账（known issues，非阻塞）
@@ -28,7 +28,7 @@
 | K-5 | 文档自愈无自动化（已补 `scripts/audit-docs.cjs` 作最小护栏） | 阶段1 二次漂移根因 | ✅ 2026-09-21 已修（期望值回填 91/38/29/15）；每阶段落地须同步回填文档，防第四次漂移 |
 | K-6 | **数据新鲜度**：Bluetti 已于 2026-10-20 刷新（419/419 入库，产品 424→460）；**Jackery / EcoFlow / Anker 仍停留在 2026-08-31** | 2026-10-20 实测 | 非代码缺陷，属运营侧未触发。恢复方式：数据采集页按站点勾选启动（代理不可达时会自动降级直连，无需先修代理） |
 | K-7 | 残留同名重复 **194 组**（跨店铺 105 / 同店铺不同 handle 89） | 2026-09-09 复核 | **非缺陷**：同 handle 重复 **0 组** → dedup 命名空间缺陷未复发；残留为多 listing / 跨店铺的正常多样性，不需治理 |
-| K-8 | ✅ **已修（2026-10-20）**：① 代理不可达自动降级直连（`proxyConfig.ts` `markProxyUnreachable`/`isProxyUnreachable`，TTL 5min 自动复探，env `CRAWL_PROXY_AUTO_DIRECT=0` 可关）；② vitest 单线程池（`singleThread:true`）消除 SSR 缓存并发写 EPERM；③ 死链（重定向循环）快速失败。实证：Bluetti US 爬取 0 → **419/419**（产品 424→460）；client 111/111、server 127/127（原 53，+#品牌身份单源 6 例 + #可售状态 5 例 + #容量千分位 14 例 + #同币种可比价 4 例 + #产品区域归属 6 例 + #站点接入 5 例 + #代理挑战降级 1 例 + #主机熔断与请求预算 8 例 + #发现链路条件缓存 9 例 + #共享令牌桶 3 例 + #数据验证状态 4 例 + #运行时出口 5 例 + #日志 URL 脱敏 4 例）连跑零 EPERM | 2026-10-20 | 双端测试改单线程池；client `setup.ts` 兜底 exit 加 `VITEST_SINGLE_THREAD` 开关（单线程下会被判 uncaught exception） |
+| K-8 | ✅ **已修（2026-10-20）**：①代理自动降级直连 ②vitest 单线程池消除并发 EPERM ③死链快速失败。实证：client 111/111、server 151/151 | 2026-10-20 |
 | K-9 | **Bluetti 站点侧死链**：一批 `/products/*` 302 指向自身形成死循环（`bulk-sale-*`、`c10`、`bluetti-ac70p`、`manual-transfer-switch-*`；07-25 同批 URL 尚有成功结果文件 → 站点回归） | 2026-10-20 实证 | **非本项目 bug**。已做快速失败止损（`redirect count exceeded` 不重试）。若要进一步收口，可在发现阶段用 `redirect:'manual'` 预筛，但会多一次请求，暂不做 |
 
 ## 三、自动护栏
