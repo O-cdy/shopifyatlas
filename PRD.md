@@ -47,10 +47,10 @@ ShopifyAtlas 是一个**竞品情报系统**，面向「在 Shopify 上建站的
 
 > 本章是**所有设计与审查的最高约束层**，来自三个权威源文件；任何新增 / 重构 / 审查都须先服从本章，违反即视为 Defect。完整条款与验收标准以三个源文件为准；下文为关键条款摘要。
 
-#### 0.4.1 设计宪法（UX/UI 用户侧硬约束，7 条）
-- **① 卡片内边距**：`.card` 基类自带 `padding:var(--card-padding)`（20px）；边缘对齐内容须显式 `.card.no-padding`，禁止内联 `padding:0` 抹基类；内边距一律用 token（`--card-padding`/`--card-padding-sm`），禁硬编码。验收：任意卡片标题/表格/正文四周 ≥20px 留白。
-- **② 间距与栅格**：区块留白用 `--space-xs~xl` token；纵向排列二选一（`gap` 或子元素 `marginBottom`），禁两者叠加；`.layout-content` 已提供 `padding:var(--space-lg)+max-width:1760px`，页面级禁再贴边/加超大外边距；窄屏间距由 `PageStyles.css` media query 统一收窄，新增页禁覆盖。
-- **③ 色彩与语义**：语义色一律 CSS 变量（`--color-*`/`--brand-*`/`--status-*`），禁 JSX 硬编码语义 hex（既有内联 hex 为 legacy，新增禁增）；状态色固定：成功 `#27AE60`/警告 `#F39C12`/危险 `#E74C3C`/信息 `#3498DB`，品牌 Bluetti `#00A0E9`；**涨跌约定：价格涨=红、跌=绿**（A 股惯例，默认遵守）。
+#### 0.4.1 设计宪法（UX/UI 用户侧硬约束，8 条）
+- **① 卡片内边距**：`.card` 基类自带 `padding:var(--card-padding)`（现由 `--inset-card` 派生为 24px）；边缘对齐内容须显式 `.card.no-padding`，禁止内联 `padding:0` 抹基类；内边距一律用语义层 token（`--card-padding`/`--card-padding-sm`），禁硬编码。验收：标准卡四周 ≥24px（紧凑卡 ≥16px）。
+- **② 间距与栅格**：原始阶仅 `--space-xs~2xl`；全站内外边距配置唯一入口是语义层 `--inset-page` / `--inset-page-sm` / `--inset-card` / `--inset-card-sm` / `--inset-header` / `--inset-rail` / `--gap-section` / `--gap-card` / `--gap-control`，组件只消费语义层；纵向排列二选一（`gap` 或子元素 `marginBottom`），禁两者叠加；`.layout-content` 已提供 `padding:var(--inset-page)`（桌面 32px / 窄屏 16px）+ `max-width:1760px`，页面级禁再贴边/加超大外边距；窄屏间距由 `PageStyles.css` media query 统一收窄，新增页禁覆盖。
+- **③ 色彩与语义**：语义色一律 CSS 变量（新代码只用第 2 层 `--paper-*`，`--color-*` 为兼容别名），禁 JSX 硬编码语义 hex（既有内联 hex 为 legacy，新增禁增）；状态色走成对 token `--paper-ok/warn/danger/info`（自动适配明暗），品牌色 `--brand-*`（本品/竞品分布条）；**涨跌约定：价格涨=红、跌=绿**（A 股惯例，默认遵守），价差优势/劣势另走 `--advantage-*`。
 - **④ 用户反馈与错误可见性**：异步写操作必须 `toast.success`/`toast.error`（全局 axios 拦截器自动 error 4s 去重）；主面板加载失败**禁止伪装成「暂无数据」**——必须区分 `error` 态与 `empty` 态；`{silent:true}` 避免重复 toast 但内联须显式告知失败原因；按钮 disabled 须有可理解原因。
 - **⑤ 数据准确性与可追溯**：前端每一条数据必须来自真实库/接口，**禁止 mock/假数据/写死示例值**混入展示层；价格聚合仅计 `price>0`，价差阈值 20%/35% 为产品语义不可篡改；每个产品行必须可溯源（SourceReviewModal 展示来源 URL/sourceDataPath/关联任务 #id/最近爬取时间），**以归一化字段为主视图、原始 JSON 仅作可折叠证据**；来源可达性验证须醒目（可达绿/异常红 + HTTP 状态 + 原因）。
 - **⑥ 功能可用与交互**：筛选器必须真能 filter（改动后重新请求并按契约精确命中，上线前接口实证）；每数据页须具备 加载中 / 空（引导+入口）/ 错误（alert+原因）三态；图片 `onError` 必回退灰色占位块（禁黑块/裂图）；模态须支持 点击遮罩关闭 + ESC 关闭 + 关闭按钮；浮层防溢出视口；无浏览器自动化时视觉结论须标「未经像素级视觉验证」。

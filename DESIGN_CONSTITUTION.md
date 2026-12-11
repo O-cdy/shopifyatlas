@@ -12,22 +12,23 @@
 **背景**：曾出现「价格矩阵」等裸 `<div className="card">` 直接渲染 `<h3>` 与表格，因 `.card` 基类无 `padding`，标题与内容**贴边无页边距**，被用户点名。
 
 **条款**：
-1. `.card` 基类**自带** `padding: var(--card-padding)`（20px）。任何裸 `.card` 自动获得该内边距，**不得**用其它方式移除基类内边距。
+1. `.card` 基类**自带** `padding: var(--card-padding)`（现由 `--inset-card` 派生为 24px）。任何裸 `.card` 自动获得该内边距，**不得**用其它方式移除基类内边距。
 2. 需要「边缘对齐」内容（如全宽表格、全幅图片）的卡片，必须显式使用 `.card.no-padding` 类，**不得**通过内联 `padding:0` 或改基类来抹掉默认内边距。
 3. `<Card>` 组件的内边距由 `.card` 基类提供；`.card-body` 为透传（padding:0），**不得**在 `.card-body` 上加回内边距，否则与基类叠加成双倍。
-4. 内边距数值**一律使用 token**：标准 `var(--card-padding)`（20px），紧凑 `var(--card-padding-sm)`（16px）。禁止在 JSX 中硬编码 `padding: 20` / `padding: 16`。
+4. 内边距数值**一律使用语义层 token**：标准 `var(--card-padding)` → `var(--inset-card)`（24px），紧凑 `var(--card-padding-sm)` → `var(--inset-card-sm)`（16px）。禁止在 JSX 中硬编码 `padding: 20` / `padding: 16`。
 
-**验收**：任何卡片（含新增页）的标题、表格、正文，**四周至少有 20px 留白**。
+**验收**：任何卡片（含新增页）的标题、表格、正文，**标准卡四周至少 24px 留白**（紧凑卡 16px）。
 
 ---
 
 ## 第二条 · 间距与栅格（SPACING）
 
 **条款**：
-1. 区块级留白使用间距 token：`--space-xs`(4) / `--space-sm`(8) / `--space-md`(16) / `--space-lg`(24) / `--space-xl`(32)。
-2. 纵向区块排列**二选一**：要么容器用 `gap`（flex/grid），要么子元素用 `marginBottom`，**禁止两者叠加**（实测曾出现 gap(24) + marginBottom(16) = 40px 不一致间距）。
-3. 页面内容容器 `.layout-content` 已提供 `padding: var(--space-lg)` + `max-width: 1760px`，页面级组件**不得**再贴边或自行加超大外边距。
-4. 窄屏（≤900px / ≤640px）间距由 `PageStyles.css` 的 media query 统一收窄，新增页面不得覆盖该收窄逻辑。
+1. 原始间距阶只定义尺度：`--space-xs`(4) / `--space-sm`(8) / `--space-md`(16) / `--space-lg`(24) / `--space-xl`(32) / `--space-2xl`(48)。**内外边距配置唯一入口是语义间距层**：`--inset-page`（页面四边）、`--inset-page-sm`（窄屏页面四边）、`--inset-card`（卡片内）、`--inset-card-sm`（紧凑卡内）、`--inset-header`（顶栏左右）、`--inset-rail`（侧栏左右）、`--gap-section` / `--gap-card` / `--gap-control`（区块/卡片/控件间距）。组件只消费语义层；调全站呼吸感只改这一层，禁止散落硬编码 px。
+2. 区块级留白使用语义间距 token（`--gap-section` / `--gap-card` / `--gap-control`），原始阶仅在语义层定义中出现，业务组件不得直接拿来当布局间距。
+3. 纵向区块排列**二选一**：要么容器用 `gap`（flex/grid），要么子元素用 `marginBottom`，**禁止两者叠加**（实测曾出现 gap(24) + marginBottom(16) = 40px 不一致间距）。
+4. 页面内容容器 `.layout-content` 提供 `padding: var(--inset-page)`（桌面 32px）+ `max-width: var(--max-content-width)`（1760px），窄屏提供 `padding: var(--inset-page-sm)`（16px）；页面级组件**不得**再贴边或自行加超大外边距。
+5. 窄屏（≤900px / ≤640px）间距由 `PageStyles.css` 的 media query 统一收窄，新增页面不得覆盖该收窄逻辑。
 
 ---
 
@@ -103,8 +104,9 @@
    用 `effectiveCollapsed = !isMobile && sidebarCollapsed` 隔离：桌面折叠偏好不污染移动端，切回桌面自动恢复。
 3. **折叠控件内联化**：折叠/展开按钮必须在 `sidebar-header` 内与字标同一视觉行（无悬浮白底胶囊、无 `box-shadow`、无负 right 外挂），
    与 rail 同背景、细边框、hover 才显色。展开/折叠两态都自然。
-4. **外观/语言/主题色/字体全部收进「更多」面板**（2026-12-11 二次调整，参考 AIHOT）：
-   侧栏底部只留一个「更多」胶囊触发器，弹出 `config/SettingsPanel`，四维度 + GitHub 链接按 ROWS 元数据渲染。
+4. **外观/语言/主题色/字体全部收进「更多」面板**（2026-12-11，参考 AIHOT）：
+   侧栏底部 `sidebar-foot` 的 GitHub 图标**独立于面板外**、位于「更多」胶囊上方；面板 `config/SettingsPanel` 只渲染四维度配置。
+   GitHub 地址由 `config/presets.ts` 的 `GITHUB_HOMEPAGE` 单源提供，`.sidebar-github` 是唯一 UI 渲染点。
    原 `theme/ThemeToggle` 已删除（功能并入面板，避免两套 UI 漂移）。
 5. **响应式验收强制项**：至少在 375 / 768 / 1440 三档实拍，检查横向溢出（`scrollWidth <= innerWidth`）、
    抽屉宽度、header 对齐、卡片堆叠；交互态（折叠按钮、汉堡抽屉、配置面板各控件）用 puppeteer 点击验证，
@@ -130,14 +132,14 @@
 1. 用户可见文案一律走 i18n key（`I18N_KEYS`），禁止在侧栏/顶栏新增硬编码中文标题。
 2. 主题色切换只覆盖第 1 层 `--palette-accent*` 三阶，语义层 `--paper-accent` 自动跟随，深浅两态同步换色。
 3. 首屏防闪烁：`index.html` 内联镜像 `ci:locale/accent/font` 投影，与 `config/core.ts` 的 `CONFIG_KEYS` 契约同步，`reconcile()` 挂载兜底。
-4. GitHub 仓库地址集中在 `presets.ts` 的 `GITHUB_URL/GITHUB_HOMEPAGE`，面板与 README 引用同一常量值。
+4. GitHub 仓库地址集中在 `presets.ts` 的 `GITHUB_URL/GITHUB_HOMEPAGE`；UI 由 `Layout` 的 `.sidebar-github` 独立渲染（外置于更多面板），README 引用同一地址。
 
 ---
 
 ## 第七条 · 新增页面 / 组件准入清单（ACCEPTANCE GATE）
 
 提交前逐条自检：
-- [ ] 所有 `.card` 标题/内容四周 ≥20px 内边距（条款一）
+- [ ] 所有 `.card` 标题/内容四周 ≥24px 内边距（紧凑卡 ≥16px；条款一）
 - [ ] 间距用 token，无 gap+margin 叠加（条款二）
 - [ ] 语义色用 CSS 变量，无新增硬编码（条款三）
 - [ ] 异步操作有 toast 反馈，错误可区分（条款四）

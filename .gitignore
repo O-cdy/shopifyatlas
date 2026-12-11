@@ -13,6 +13,7 @@ settings_*.png
 recolor_*.png
 ref_board_*.png
 new_dash_*.png
+spacing_*.png
 _shot_*.cjs
 _check_*.cjs
 _smoke_exit_probe.txt

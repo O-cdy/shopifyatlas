@@ -22,7 +22,7 @@ function assert(cond, msg) {
   if (!cond) failures++;
 }
 
-// 1) test:client 90/90 —— 实跑 client 测试取权威用例数（须走 workspace 以载入 jsdom 配置）
+// 1) test:client 110/110 —— 实跑 client 测试取权威用例数（须走 workspace 以载入 jsdom 配置）
 // shell:true 保证 Windows git-bash 下能解析 npm 可执行；strip ANSI 颜色码后再解析摘要。
 //
 // ⚠️ 2026-10-20：本环境（WorkBuddy 沙箱）的 FS broker shim 会**随机拒绝** vitest 写入
@@ -52,7 +52,7 @@ if (testCount !== 110 && eperm) {
   assert(testCount === 110, `test:client 用例数 = ${testCount}（期望 110）`);
 }
 
-// 2) smoke:ui 31/31 —— EXPECTED_CHECKS 常量（运行期真相源）+ check() 调用点数（开发者编辑面）
+// 2) smoke:ui 38/38 —— EXPECTED_CHECKS 常量（运行期真相源）+ check() 调用点数（开发者编辑面）
 const smoke = fs.readFileSync('scripts/smoke-ui.mjs', 'utf8');
 const expMatch = smoke.match(/const EXPECTED_CHECKS\s*=\s*(\d+)/);
 const expected = expMatch ? Number(expMatch[1]) : -1;

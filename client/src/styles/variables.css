@@ -123,8 +123,21 @@ html[data-theme='light'] {
   --shadow-md: 0 4px 12px rgba(33, 29, 24, 0.10);
   --shadow-lg: 0 12px 32px rgba(33, 29, 24, 0.16);
   --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+
+  /* ---- 语义间距层（产品级「内外边距配置」单源） ----
+     组件只用这一层；调这里即可整体改变全站呼吸感，无需改散落的 px。
+     与颜色三级分层同构：--space-* 是原始阶，--inset- 与 --gap- 是语义角色。 */
+  --inset-page:     var(--space-xl);   /* 页面内容区外边距（四边留白） */
+  --inset-page-sm:  var(--space-md);   /* 窄屏页面外边距 */
+  --inset-card:     var(--space-lg);   /* 卡片内边距 */
+  --inset-card-sm:  var(--space-md);   /* 紧凑卡片内边距 */
+  --inset-header:   var(--space-lg);   /* 顶栏左右内边距 */
+  --inset-rail:     var(--space-md);   /* 侧栏导航左右内边距 */
+  --gap-section:    var(--space-lg);   /* 大区块间距 */
+  --gap-card:       var(--space-md);   /* 卡片之间的间距 */
+  --gap-control:    var(--space-sm);   /* 控件内部元素间距 */
   --sidebar-width: 248px; --header-height: 56px; --max-content-width: 1760px;
-  --card-padding: 20px; --card-padding-sm: 16px;
+  --card-padding: var(--inset-card); --card-padding-sm: var(--inset-card-sm);
 
   /* ---- 品牌色（品牌分布条，浅色） ---- */
   --brand-bluetti:   #1f7ab0;

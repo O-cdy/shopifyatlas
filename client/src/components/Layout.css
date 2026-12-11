@@ -74,18 +74,35 @@
 /* 侧栏底部主题切换容器 */
 .sidebar-foot {
   margin-top: auto;
-  padding: 10px 2px 4px;
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
   border-top: 1px solid var(--paper-line);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-control);
 }
 
 .sidebar-collapsed .sidebar-foot {
-  padding: 10px 0 4px;
+  padding: var(--space-sm) 0 var(--space-md);
 }
+
+/* GitHub 图标：参考 AIHOT 独立摆在侧栏底部（更多按钮上方） */
+.sidebar-github {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper-muted);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.sidebar-github:hover { background: var(--paper-chip); color: var(--paper-accent); }
 
 /* 导航 */
 .sidebar-nav {
   flex: 1;
-  padding: 12px 8px;
+  padding: var(--space-sm) var(--space-sm);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -197,7 +214,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-lg);
+  padding: 0 var(--inset-header);
   background: var(--color-bg-card);
   border-bottom: 1px solid var(--color-border-light);
   position: sticky;
@@ -249,7 +266,7 @@
 /* 内容区域 */
 .layout-content {
   flex: 1;
-  padding: var(--space-lg);
+  padding: var(--inset-page);
   max-width: var(--max-content-width);
   width: 100%;
   margin: 0 auto;
@@ -319,7 +336,7 @@
   }
   /* R2：窄屏减小内容区内边距，最大化可用空间 */
   .layout-content {
-    padding: var(--space-md);
+    padding: var(--inset-page-sm);
   }
 }
 

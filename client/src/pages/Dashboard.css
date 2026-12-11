@@ -11,7 +11,7 @@
 .dashboard-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--gap-section);
 }
 
 /* 视图说明行：编辑部眉题 */
@@ -30,7 +30,7 @@
   background: var(--paper-card);
   border: 1px solid var(--paper-line);
   border-radius: var(--radius-lg);
-  padding: 14px 8px;
+  padding: var(--space-lg) var(--space-md);
 }
 
 .kpi-segment {
@@ -132,12 +132,12 @@
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
+  gap: var(--gap-card);
   grid-auto-rows: 1fr;
 }
 
 .metric-grid--compact .stat-card {
-  padding: 14px 16px;
+  padding: var(--inset-card-sm);
 }
 
 .metric-grid--compact .stat-value {
@@ -323,14 +323,14 @@
 .bottom-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--gap-card);
   align-items: start;
 }
 
-.bottom-left { display: flex; flex-direction: column; gap: 12px; }
+.bottom-left { display: flex; flex-direction: column; gap: var(--gap-card); }
 
-.compact-card .card-header { padding: 12px 16px; border-bottom: 1px solid var(--paper-line); }
-.compact-card .card-body { padding: 12px 16px; }
+.compact-card .card-header { padding: var(--inset-card-sm); border-bottom: 1px solid var(--paper-line); }
+.compact-card .card-body { padding: var(--inset-card-sm); }
 
 /* ========== 数据采集 ========== */
 
