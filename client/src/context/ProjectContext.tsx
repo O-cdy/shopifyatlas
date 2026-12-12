@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { resolveActiveProjectId, STORAGE_KEY_ACTIVE_PROJECT } from './projectScope';
 
 // ── 类型 ──
 
@@ -76,6 +77,16 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const [unassignedBrands, setUnassignedBrands] = useState<UnassignedBrand[]>([]);
   const [loading, setLoading] = useState(false);
 
+  /** 读取持久化的项目 id（localStorage 失败时 no-op 回退到 null） */
+  const readStoredProjectId = useCallback((): number | null => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_ACTIVE_PROJECT);
+      if (!raw) return null;
+      const id = parseInt(raw, 10);
+      return isNaN(id) ? null : id;
+    } catch { return null; }
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -87,21 +98,25 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       setProjects(list);
       setUnassignedBrands(unassRes.data || []);
 
-      if (list.length > 0) {
-        // 默认选第一个项目（portable-power-benchmark）
-        const p = list[0];
+      // 上下文保持：优先恢复上次项目，失效（被删）时优雅回退第一个
+      const activeId = resolveActiveProjectId(list, readStoredProjectId());
+      if (activeId !== null) {
+        const p = list.find(x => x.id === activeId)!;
         setProject(p);
         try {
           const br = await apiGet<{ data: ProjectBrandInfo[] }>(`/projects/${p.id}/brands`);
           setBrands(br.data || []);
         } catch { /* 品牌加载失败不影响项目展示 */ }
+      } else {
+        setProject(null);
+        setBrands([]);
       }
     } catch {
       /* 项目加载失败不阻断整个应用 */
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [readStoredProjectId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -109,6 +124,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     const p = projects.find((x) => x.id === id);
     if (!p) return;
     setProject(p);
+    // 视图状态保持：切项目只换上下文，不触碰路由/页面（Vercel projects-as-filters 模式）
+    try { localStorage.setItem(STORAGE_KEY_ACTIVE_PROJECT, String(id)); } catch { /* no-op */ }
     try {
       const br = await apiGet<{ data: ProjectBrandInfo[] }>(`/projects/${p.id}/brands`);
       setBrands(br.data || []);

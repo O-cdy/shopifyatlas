@@ -183,4 +183,46 @@ ALTER TABLE reports ADD COLUMN project_id INTEGER;
 
 ---
 
-*方案证据全部可溯源到本仓库源码行；方案本身未动任何代码。*
+*方案证据全部可溯源到本仓库源码行；P1/P2/P3/P3.1 已逐阶段落地，见 DEVELOPMENT_LOG.md 与 memory。*
+
+---
+
+## 11. 开放式 IA 重构（2026-12-12）——项目作为顶级容器的可见化
+
+> 状态：**已落地** · 触发：新建项目流程产品级验收截图反馈「项目才是最大的一级分类，侧边栏层级需更新」
+
+### 11.1 市面标杆调研（通用 SaaS 导航模式）
+
+| 产品 | 顶层上下文表达 | 可借鉴点 |
+|---|---|---|
+| **Linear** | 侧栏顶部 workspace 切换器 + 上下文头 | 顶层容器钉在侧栏第一落点；全局/项目导航物理分离 |
+| **Notion** | 侧栏 workspace + teamspace/private 分区 | 容器切换器下方即分区标签 |
+| **Supabase** | Organization picker + 独立 org/project 侧栏 | 切组织保留视图，不做路由跳转 |
+| **Vercel** | Projects as filters | 切项目不丢当前页面（projects-as-filters） |
+| **Jira / Atlassian** | global sidebar + contextual sidebar | 项目内导航与全局设置分离 |
+| **GitHub** | 面包屑作定位器 + 可切 repository | 面包屑末级不可点（NN/g 准则） |
+
+**共识提炼**：① 顶层上下文固定在侧栏顶部；② 全局导航与项目导航物理分离；③ 内容区必须有上下文头/面包屑做定位；④ 切上下文保留当前视图；⑤ 组件收敛 + token 化 + 渐进迁移。
+
+### 11.2 落地的设计
+
+- **侧栏**：`SidebarProjectSelector` 上方新增 eyebrow「当前项目」（`nav.currentProject` 中英 i18n），把切换器明确定义为「一级容器」而非普通下拉。
+- **内容区**：新增 `ProjectContextHeader`（上下文头）——顶部常驻「当前项目 / 当前页面」，项目名可点切项目，当前页面名为面包屑末级（不可点）；空项目/缺主品牌时显示「待配置 · 去绑定品牌」直达引导。
+- **状态保持**（`projectScope.ts` 纯函数 + `ProjectContext`）：切项目只换上下文，不触碰路由（`Vercel projects-as-filters`）；`ci:activeProjectId` 持久化，刷新恢复上次项目，项目被删优雅回退第一个。
+- **可测性**：`projectScope.ts` 零 React/DOM 依赖，9 个单测锁死解析/回退/空态判定。
+
+### 11.3 诚实边界（真实数据作用域，非本次范围）
+
+实证发现：**当前切换项目只换上下文名，业务数据未按 `project_id` 过滤**——这是规划中 P3/P4/P5 的范围：
+
+| 阶段 | 真实作用域工作 | 现状 |
+|---|---|---|
+| P3 | SchemaRegistry + 筛选器由项目行业模板驱动 + 采集任务 project 化 | 未落地 |
+| P4 | 分析/报告 project_id + 仪表盘作用域 | 未落地（业务路由仅 `projects.ts` 认识 `project_id`） |
+| P5 | 键盘项目热插拔验证（绑 Keychron → 推断轴体/配列 → 跑通筛选+分析） | 未落地 |
+
+即：IA 层已经让项目层级「可见、可切、可保持、可引导」，但数据层隔离仍需 P3–P5 才能真正兑现「商品/品牌/行业都在项目层级下」的完整语义。本次不把大规模数据过滤塞进 IA 增量，以免破坏 151 server + 120 client + 38 smoke 回归基线。
+
+### 11.4 验收实证
+
+真浏览器 Puppeteer 探针 10/10 PASS：侧栏 eyebrow 渲染 · 上下文头渲染 · 项目名显示 · 下拉列项目 · 切项目 URL 不变 · 侧栏项目名同步 · localStorage 写入 · 刷新恢复 · 无 Network Error · 无 console error。闸门：build server/client exit 0 · client 120/120 · server 151/151 · smoke 38/38 · gate 16/16 · audit:docs PASS。

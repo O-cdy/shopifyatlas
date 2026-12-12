@@ -1,0 +1,129 @@
+/* ProjectContextHeader — 内容区顶部项目上下文头 */
+.pctx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--gap-card);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.pctx-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pctx-project-wrap {
+  position: relative;
+  flex: none;
+}
+
+.pctx-project {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper-chip);
+  color: var(--paper-accent);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pctx-project:hover {
+  border-color: var(--paper-accent);
+  background: var(--paper-nav-on);
+}
+
+.pctx-chevron {
+  opacity: 0.6;
+  transition: transform 0.2s;
+}
+
+.pctx-chevron--up {
+  transform: rotate(180deg);
+}
+
+.pctx-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  min-width: 220px;
+  margin-top: 4px;
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  background: var(--paper-card);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.pctx-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: var(--paper-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pctx-option:hover {
+  background: var(--paper-chip);
+}
+
+.pctx-option--active {
+  background: var(--paper-nav-on);
+  font-weight: 600;
+}
+
+.pctx-option-industry {
+  font-size: 10.5px;
+  color: var(--paper-muted);
+}
+
+.pctx-sep {
+  color: var(--paper-faint);
+  font-size: 13px;
+}
+
+.pctx-page {
+  font-size: 12.5px;
+  color: var(--paper-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pctx-setup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--paper-warn, #b26a1f);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper-warn, #b26a1f);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pctx-setup:hover {
+  background: rgba(178, 106, 31, 0.08);
+}

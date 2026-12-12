@@ -12,7 +12,7 @@
 | 产品 / 价格历史 / 博客 | **0 / 0 / 0**（11-30 按用户确认口径一次性清空全部历史爬取业务数据与报告快照；一致性备份 `data/db/intelligence_bk_preclean_2026-11-30T11-12-26.db`） |
 | 数据表 / 迁移 | **18** 张业务表 / **23** 个迁移（001–023，幂等） |
 | 前端页面 | 7（侧栏 tab：仪表盘 / 数据采集 / 商品与内容 / 价格分析 / 报告中心 / 品牌与行业 / 系统设置） |
-| 闸门 | `gate` **16/16**（含 `smoke:ui` **38/38**）、`test:client` **111/111**、`test:server` **151/151** |
+| 闸门 | `gate` **16/16**（含 `smoke:ui` **38/38**）、`test:client` **120/120**、`test:server` **151/151** |
 | Anker 爬取 | ✅ 已恢复：走 `GenericShopifyCrawler` 自动探测，`/products.json` 禁用→回退 HTML fetch + 浏览器 DOM |
 | 代理 | ✅ 代理不可达自动降级直连（`proxyConfig.ts`，TTL 5min 复探）；Bluetti 实证 0→460 |
 | 变体 + 价格趋势 | ✅ S1.1 已交付：VariantsModal 双 Tab（变体管理 + PriceTrendChart 折线图），API 端点到前端图表全链路通 |
@@ -48,7 +48,7 @@
 - **交付闸门（全绿方可交付，禁止单门冒进）**：
   1. `build:server` — 服务端编译 0 错误
   2. `build:client` — 含 `tsc -b` 客户端编译 0 错误
-  3. `test:client` — Vitest，当前实证 **111/111**
+  3. `test:client` — Vitest，当前实证 **120/120**
   4. `test:server` — Vitest，当前实证 **151/151**
   5. `smoke:ui` — Puppeteer E2E，**38 项 check**（EXPECTED_CHECKS 单一真相源）
   6. `gate` — **16/16** 功能 verify 步 + 条件 smoke

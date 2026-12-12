@@ -4,6 +4,16 @@
   position: relative;
 }
 
+/* 容器 eyebrow：一级业务容器的标签（Linear workspace 标签模式） */
+.sps-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  padding: 0 2px 6px;
+}
+
 /* ── 主按钮 ── */
 .sps-toggle {
   display: flex;

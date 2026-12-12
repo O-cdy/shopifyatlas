@@ -19,6 +19,7 @@ import { useI18n } from '../config/i18n';
 import { GITHUB_HOMEPAGE } from '../config/presets';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { SidebarProjectSelector } from './SidebarProjectSelector';
+import { ProjectContextHeader } from './ProjectContextHeader';
 
 interface LayoutProps {
   currentPage: Page;
@@ -198,6 +199,13 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
 
         {/* 页面内容 */}
         <main className="layout-content">
+          {/* 项目上下文头：内容区顶部始终显示「当前项目 / 当前页面」，
+              让项目层级在任意页面可见（Linear 上下文头 + GitHub 面包屑模式）。
+              切项目只换上下文，不触碰路由——符合 Vercel projects-as-filters。 */}
+          <ProjectContextHeader
+            currentPage={`title.${currentPage}` as I18nKey}
+            onNavigate={onNavigate as (page: 'brands') => void}
+          />
           {children}
         </main>
       </div>

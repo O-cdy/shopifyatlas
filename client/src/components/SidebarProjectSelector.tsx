@@ -219,10 +219,14 @@ export function SidebarProjectSelector() {
     }
   }, [showNewForm, editingId, createProject, saveEdit]);
 
+  /** 容器 eyebrow：明确「下方切换的是一级业务容器，不是普通下拉」（Linear workspace 标签模式） */
+  const eyebrow = <div className="sps-eyebrow">{t('nav.currentProject')}</div>;
+
   // ── 加载态 ──
   if (loading && !project) {
     return (
       <div className="sps-root">
+        {eyebrow}
         <div className="sps-toggle sps-placeholder">
           <svg className="sps-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10" strokeDasharray="31.4 31.4" strokeLinecap="round"/>
@@ -237,6 +241,7 @@ export function SidebarProjectSelector() {
   if (!loading && projects.length === 0) {
     return (
       <div className="sps-root">
+        {eyebrow}
         <div className="sps-toggle sps-placeholder">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
@@ -255,6 +260,7 @@ export function SidebarProjectSelector() {
 
   return (
     <div className="sps-root" ref={rootRef}>
+      {eyebrow}
       {/* 主按钮——始终可点击（即使单项目） */}
       <button
         className={`sps-toggle ${expanded ? 'sps-toggle--open' : ''}`}

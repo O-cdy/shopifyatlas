@@ -33,7 +33,7 @@
 
 ## 三、自动护栏
 
-- `scripts/audit-docs.cjs`：4 项数字断言（test:client 111/111、smoke EXPECTED_CHECKS 38、smoke `check()` 调用点 29、gate STEPS 15 条 = 合计 16），文档/脚本漂移即非零退出。
+- `scripts/audit-docs.cjs`：4 项数字断言（test:client 120/120、smoke EXPECTED_CHECKS 38、smoke `check()` 调用点 29、gate STEPS 15 条 = 合计 16），文档/脚本漂移即非零退出。
   ⚠️ **2026-09-21 修复**：期望值长期停在阶段2旧数字（35/22/20/8），与实际 91/38/29/14 脱节 → 脚本恒定 FAIL；
   又因它**不在 gate 的 15 步内**，gate 全绿也发现不了，漂移被静默掩盖（K-5 的第三次漂移）。已按实跑结果回填。
   **纪律：改用例数 / smoke 项 / gate 步骤时，必须同步改 `audit-docs.cjs` 与本行。**
