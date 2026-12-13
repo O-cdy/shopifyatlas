@@ -40,7 +40,8 @@ export function App() {
 
   return (
     <RegionProvider>
-      <ProjectProvider>
+      {/* S3：项目切换的「智能落点」由 App 注入页面导航能力；空项目/缺主品牌直达品牌绑定引导 */}
+      <ProjectProvider onNavigate={navigate}>
         <ToastProvider>
           <Layout currentPage={currentPage} onNavigate={navigate}>
             <ErrorBoundary key={currentPage} label={PAGE_LABELS[currentPage]}>

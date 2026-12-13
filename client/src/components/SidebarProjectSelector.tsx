@@ -26,8 +26,11 @@ interface IndustryOption {
   display_name: string;
 }
 
-export function SidebarProjectSelector() {
-  const { project, projects, switchProject, refresh, loading } = useProject();
+export function SidebarProjectSelector({ compact = false }: { compact?: boolean }) {
+  const {
+    project, projects, switchProject, refresh, loading,
+    scopeActive, scopeError, exitScope, resumeStoredProject, lastProjectId,
+  } = useProject();
   const { t } = useI18n();
 
   // ── 状态 ──
@@ -255,28 +258,89 @@ export function SidebarProjectSelector() {
     );
   }
 
-  // ── 正常态 ──
-  const currentName = project?.name || '选择项目';
+  // ── 正常态（L6 自适应） ──
+  // 多项目：完整切换器（chevron + 列表）
+  // 单项目：静态项目标签，只保留「新建 / 管理」微按钮（渐进隐藏，不丢 CRUD）
+  // 无 ?p：诚实显示「全库视图」，只在用户主动点击时恢复上次项目
+  // 非法 ?p：显式错误态，绝不伪装成某个项目
+  const singleMode = compact || projects.length <= 1;
+  const isLegacy = !scopeActive && !scopeError;
+  const isStatic = singleMode || isLegacy || !!scopeError;
+  const displayName = scopeError ? '作用域错误' : isLegacy ? '全库视图' : (project?.name || '选择项目');
+  const displayTitle = scopeError
+    || (isLegacy ? '当前为全库视图（含未归属品牌）' : (project?.description || displayName));
+
+  const folderIcon = (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+    </svg>
+  );
 
   return (
-    <div className="sps-root" ref={rootRef}>
+    <div className={`sps-root ${isStatic ? 'sps-root--static' : ''}`} ref={rootRef}>
       {eyebrow}
-      {/* 主按钮——始终可点击（即使单项目） */}
-      <button
-        className={`sps-toggle ${expanded ? 'sps-toggle--open' : ''}`}
-        onClick={toggleDropdown}
-        title={project?.description || currentName}
-        aria-expanded={expanded}
-        aria-haspopup="listbox"
-      >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-        </svg>
-        <span className="sps-name">{currentName}</span>
-        <svg className={`sps-chevron ${expanded ? 'sps-chevron--up' : ''}`} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M3 4l3 3 3-3" />
-        </svg>
-      </button>
+      <div className="sps-scope-row">
+        {isStatic ? (
+          <div
+            className={`sps-toggle sps-toggle--static ${scopeError ? 'sps-toggle--error' : ''}`}
+            title={displayTitle}
+            data-testid="sps-scope-label"
+          >
+            {folderIcon}
+            <span className="sps-name">{displayName}</span>
+          </div>
+        ) : (
+          <button
+            className={`sps-toggle ${expanded ? 'sps-toggle--open' : ''}`}
+            onClick={toggleDropdown}
+            title={displayTitle}
+            aria-expanded={expanded}
+            aria-haspopup="listbox"
+          >
+            {folderIcon}
+            <span className="sps-name">{displayName}</span>
+            <svg className={`sps-chevron ${expanded ? 'sps-chevron--up' : ''}`} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M3 4l3 3 3-3" />
+            </svg>
+          </button>
+        )}
+
+        {/* 静态态的轻量动作：不暗示可切换，但保留新建/管理/恢复入口 */}
+        {isStatic && (
+          <div className="sps-static-actions">
+            {isLegacy && lastProjectId !== null && (
+              <button className="sps-mini-btn" onClick={resumeStoredProject} title="返回上次项目" aria-label="返回上次项目">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.7L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+              </button>
+            )}
+            {scopeError && (
+              <button className="sps-mini-btn" onClick={exitScope} title="返回全库视图" aria-label="返回全库视图">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            )}
+            <button className="sps-mini-btn" onClick={startNewProject} title="新建项目" aria-label="新建项目">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+            <button
+              className={`sps-mini-btn ${expanded ? 'sps-mini-btn--on' : ''}`}
+              onClick={toggleDropdown}
+              title="项目管理"
+              aria-label="项目管理"
+              aria-expanded={expanded}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* 下拉列表 */}
       {expanded && (

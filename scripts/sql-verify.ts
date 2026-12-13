@@ -208,5 +208,43 @@ check('商品控制器把 ?p 注入所有产品读接口（无 p 保持 legacy�
 check('筛选组件消费 adapterFilterFields（不只看硬编码 FILTER_OPTIONS）',
   /adapterFilterFields/.test(productFiltersSrc) && /\(adapterFilterFields\s*\|\|\s*\[\]\)\.map/.test(productFiltersSrc));
 
+// ============================================================
+// S3 URL 作用域一等状态闸门：防止「可见容器有了，但寻址/布局回退」
+// ------------------------------------------------------------
+// 契约：?p=<slug> 是当前项目的唯一真相源；页面 hash 与作用域 query 正交；
+// localStorage 只作为显式「返回上次项目」入口，不再自动恢复项目。
+// L6 自适应：多项目完整切换 / 单项目静态标签 / 无 p 全库 / 非法 p 错误态。
+// ============================================================
+console.log('\n[URL 作用域一等状态闸门 (S3)]');
+
+const scopeUrlSrc = readFileSync(join(process.cwd(), 'client/src/lib/scopeUrl.ts'), 'utf8');
+check('buildScopeUrl 保留 hash 与其他 query（页面路由与作用域正交）',
+  /URLSearchParams\(l\.search\)/.test(scopeUrlSrc) && /l\.hash/.test(scopeUrlSrc) &&
+  /params\.set\('p', p\)/.test(scopeUrlSrc) && /params\.delete\('p'\)/.test(scopeUrlSrc));
+check('非法 p 显式标记 invalid（不静默回退全库/第一个项目）',
+  /invalid:\s*true/.test(scopeUrlSrc) && /if \(!hit\) return/.test(scopeUrlSrc));
+
+const projectCtxSrc = readFileSync(join(process.cwd(), 'client/src/context/ProjectContext.tsx'), 'utf8');
+check('ProjectContext 以 URL 为真相源（写入 ?p + popstate 同步）',
+  /writeScopeParam\(/.test(projectCtxSrc) && /popstate/.test(projectCtxSrc));
+check('无 p 不自动恢复 stored project（localStorage 仅显式入口）',
+  !/resolveActiveProjectId/.test(projectCtxSrc) &&
+  /resumeStoredProject/.test(projectCtxSrc) && /findStoredProjectId/.test(projectCtxSrc));
+check('智能落点：空项目/缺主品牌跳品牌绑定（不面对空表猜原因）',
+  /isProjectEmpty\(/.test(projectCtxSrc) && /isProjectMissingPrimary\(/.test(projectCtxSrc) &&
+  /onNavigate\?\.\('brands',\s*\{\s*replace:\s*true\s*\}\)/.test(projectCtxSrc));
+
+const projectHeaderSrc = readFileSync(join(process.cwd(), 'client/src/components/ProjectContextHeader.tsx'), 'utf8');
+const sidebarSrc = readFileSync(join(process.cwd(), 'client/src/components/SidebarProjectSelector.tsx'), 'utf8');
+const layoutSrc = readFileSync(join(process.cwd(), 'client/src/components/Layout.tsx'), 'utf8');
+check('上下文头覆盖作用域四态（错误/全库/多项目/单项目）',
+  /scopeError/.test(projectHeaderSrc) && /!project/.test(projectHeaderSrc) &&
+  /pctx-project--static/.test(projectHeaderSrc) && /exitScope/.test(projectHeaderSrc));
+check('侧栏选择器消费 compact 与作用域动作（新建入口不隐藏）',
+  /compact/.test(sidebarSrc) && /scopeActive/.test(sidebarSrc) &&
+  /resumeStoredProject/.test(sidebarSrc) && /startNewProject/.test(sidebarSrc));
+check('Layout 按项目数量与作用域传入 compact（L6 布局自适应）',
+  /projectSelectorCompact/.test(layoutSrc) && /compact=\{projectSelectorCompact\}/.test(layoutSrc));
+
 console.log(`\nSQL 工具单元验证：${pass} 通过 / ${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);

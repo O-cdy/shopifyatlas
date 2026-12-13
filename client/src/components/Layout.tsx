@@ -20,6 +20,7 @@ import { GITHUB_HOMEPAGE } from '../config/presets';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { SidebarProjectSelector } from './SidebarProjectSelector';
 import { ProjectContextHeader } from './ProjectContextHeader';
+import { useProject } from '../context/ProjectContext';
 
 interface LayoutProps {
   currentPage: Page;
@@ -67,6 +68,11 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
   // M1-A1/A2/A3：根据 4 态状态机计算指示灯的 Badge 状态、文案与 tooltip（文案走 i18n）
   const wsIndicator = computeWsIndicator(wsStatus, wsError, wsAttempt, t);
 
+  // S3 L6：单项目 / 全库态走渐进隐藏——侧栏只显示静态作用域标签与轻量动作，
+  // 多项目态恢复完整切换器。项目数量与作用域都来自 URL 驱动的唯一真相源。
+  const { projects, scopeActive } = useProject();
+  const projectSelectorCompact = projects.length <= 1 || !scopeActive;
+
   return (
     <div className={`layout ${effectiveCollapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
       {/* 移动端抽屉遮罩 */}
@@ -100,7 +106,7 @@ export function Layout({ currentPage, onNavigate, children }: LayoutProps) {
         {/* P3: 项目选择器——放在 header 下方，视觉上第一级 */}
         {!effectiveCollapsed && (
           <div className="sidebar-project-selector">
-            <SidebarProjectSelector />
+            <SidebarProjectSelector compact={projectSelectorCompact} />
           </div>
         )}
 

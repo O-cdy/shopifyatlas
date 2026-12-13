@@ -10,9 +10,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { IndustryAdapter, ProjectScope } from '@cia/shared';
 import { getIndustryAdapter } from '../services/api';
-import { EMPTY_SCOPE_META, readScopeParam } from '../lib/adapterView';
+import { EMPTY_SCOPE_META } from '../lib/adapterView';
+import { readScopeParam, SCOPE_CHANGE_EVENT } from '../lib/scopeUrl';
 
-export const SCOPE_CHANGE_EVENT = 'ci:scope-change';
+export { SCOPE_CHANGE_EVENT } from '../lib/scopeUrl';
 
 /** 只读项目作用域参数；S3 切项目时派发 SCOPE_CHANGE_EVENT 即自动同步。 */
 export function useScopeParam(): string | null {

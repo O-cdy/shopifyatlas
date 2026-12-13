@@ -18,6 +18,12 @@ import { useCallback, useEffect, useState } from 'react';
 // 'system' 为独立「系统设置」顶层 tab（全局爬虫基建，如出口代理）
 export type Page = 'dashboard' | 'crawl' | 'products' | 'analysis' | 'reports' | 'brands' | 'system';
 
+export interface NavigateOptions {
+  /** 用当前历史条目替换页面，而非新增一条（项目切换的智能落点需要「一次切换 = 一条历史」） */
+  replace?: boolean;
+}
+export type Navigate = (page: Page, options?: NavigateOptions) => void;
+
 const STORAGE_KEY_PAGE = 'ci:lastPage';
 const PAGES: Page[] = ['dashboard', 'crawl', 'products', 'analysis', 'reports', 'brands', 'system'];
 
@@ -47,16 +53,21 @@ function initialPage(): Page {
   }
 }
 
-export function useRoute(): [Page, (p: Page) => void] {
+export function useRoute(): [Page, Navigate] {
   const [page, setPage] = useState<Page>(initialPage);
 
-  const navigate = useCallback((p: Page) => {
+  const navigate = useCallback<Navigate>((p, options) => {
     setPage(p);
     try { localStorage.setItem(STORAGE_KEY_PAGE, p); } catch {/* ignore */}
     try {
       const target = `#/${p}`;
-      // pushState 不触发 popstate/hashchange，避免 navigate 自反循环
-      if (window.location.hash !== target) window.history.pushState({ page: p }, '', target);
+      // pushState/replaceState 不触发 popstate/hashchange，避免 navigate 自反循环。
+      // 显式拼上 pathname + search：项目作用域 ?p= 与页面 hash 正交，切页不得丢作用域。
+      if (window.location.hash !== target) {
+        const url = `${window.location.pathname}${window.location.search}${target}`;
+        if (options?.replace) window.history.replaceState({ page: p }, '', url);
+        else window.history.pushState({ page: p }, '', url);
+      }
     } catch {/* ignore */}
   }, []);
 

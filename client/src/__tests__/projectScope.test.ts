@@ -1,33 +1,21 @@
 /**
  * projectScope · 项目作用域纯函数单测
  *
- * 守卫三条产品级不变量：
- *  1. 刷新后恢复上次项目（持久化 id 命中）
- *  2. 上次项目被删后优雅回退第一个，不阻断应用
- *  3. 空项目 / 半配置项目的判定（供上下文头引导配置）
+ * 守卫：
+ *  1. 持久化键保持在 ci: 命名族
+ *  2. 空项目 / 半配置项目的判定（供上下文头引导配置）
  *
+ * S3 起「当前项目」由 URL ?p= 决定（见 scopeUrl.test.ts）；
+ * 这里不再测已被删除的 localStorage 自动恢复逻辑。
  * 纯函数零 React / 零 DOM 依赖，直接测逻辑，无需 render。
  */
 import { describe, expect, it } from 'vitest';
-import type { ProjectInfo, ProjectBrandInfo } from '../context/ProjectContext';
+import type { ProjectBrandInfo } from '../context/ProjectContext';
 import {
   STORAGE_KEY_ACTIVE_PROJECT,
-  resolveActiveProjectId,
   isProjectEmpty,
   isProjectMissingPrimary,
 } from '../context/projectScope';
-
-function project(id: number, name = `项目${id}`): ProjectInfo {
-  return {
-    id,
-    name,
-    slug: `project-${id}`,
-    industry_key: 'portable_power',
-    description: null,
-    created_at: '2026-01-01T00:00:00Z',
-    updated_at: '2026-01-01T00:00:00Z',
-  };
-}
 
 function brand(role: 'primary' | 'competitor', brandId = 1): ProjectBrandInfo {
   return {
@@ -44,32 +32,6 @@ function brand(role: 'primary' | 'competitor', brandId = 1): ProjectBrandInfo {
 describe('projectScope · 存储键', () => {
   it('使用 ci: 命名族，与 ci:lastPage / ci:theme 一致', () => {
     expect(STORAGE_KEY_ACTIVE_PROJECT).toBe('ci:activeProjectId');
-  });
-});
-
-describe('resolveActiveProjectId · 当前项目解析', () => {
-  it('storedId 命中项目列表时恢复该项目（刷新后上下文保持）', () => {
-    const list = [project(1), project(2), project(3)];
-    expect(resolveActiveProjectId(list, 2)).toBe(2);
-  });
-
-  it('storedId 失效（项目被删）时优雅回退第一个项目', () => {
-    const list = [project(1), project(3)];
-    expect(resolveActiveProjectId(list, 2)).toBe(1);
-  });
-
-  it('storedId 为 null（首次访问）时回退第一个项目', () => {
-    const list = [project(1), project(2)];
-    expect(resolveActiveProjectId(list, null)).toBe(1);
-  });
-
-  it('项目列表为空时返回 null（新建第一个项目前的空态）', () => {
-    expect(resolveActiveProjectId([], 1)).toBeNull();
-    expect(resolveActiveProjectId([], null)).toBeNull();
-  });
-
-  it('只有一个项目且 storedId 不匹配时仍返回该项目', () => {
-    expect(resolveActiveProjectId([project(7)], 999)).toBe(7);
   });
 });
 

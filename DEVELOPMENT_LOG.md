@@ -907,3 +907,29 @@ Puppeteer 实测（dev 5173/prod 等效）：
 - API 边界：无 p=400、非法 p=400、按 key 查询=200。
 
 **诚实边界**：S2 只做「只读 `?p` + 组件动态化」；项目切换器尚未写 URL，也未实现单项目/多项目双态布局——这两项属 S3。当前有项目上下文时仍只会读取 URL 里的 p，用户从侧栏切项目不会自动改数据视图，S3 接通后消除。
+
+---
+
+## S3 · URL 寻址 + 项目布局自适应（2026-12-13）
+
+**目标**：把 `?p=<slug>` 从只读参数升级为项目作用域唯一真相源；L6 布局按项目数量与作用域自适应；智能落点不破坏浏览器历史语义。
+
+**新增 / 改动**
+- `client/src/lib/scopeUrl.ts`（新）— 纯函数单源：`readScopeParam` / `buildScopeUrl` / `writeScopeParam` / `resolveProjectScope` / `findStoredProjectId`。页面用 hash、作用域用 query，写 `?p` 必须保留 hash 与其他 query；`readScopeParam` 防御 `search + hash` 拼接串（否则 p 被污染为 `slug#/products`）。
+- `client/src/context/ProjectContext.tsx` — URL 成为真相源；无 p = legacy 全库，非法 p = 显式错误，数字 id 规范化为 slug；`popstate` 同步；品牌加载加序号守卫 + `brandsLoading`；新增 `exitScope` / `resumeStoredProject` / `lastProjectId` / `scopeActive`。
+- `client/src/context/projectScope.ts` — 删除 `resolveActiveProjectId`（S3 后成为死代码）；localStorage 只存「上次项目 id」，仅在显式点击时生效。
+- `client/src/components/SidebarProjectSelector.tsx` / `Layout.tsx` / `ProjectContextHeader.tsx` — 同一组件四态：多项目完整切换器 / 单项目静态标签（保留新建与管理微按钮）/ 无 p 全库视图 / 非法 p 错误态；Layout 根据 `projects.length` 与 `scopeActive` 传 `compact`。
+- `client/src/router/routeState.ts` — `navigate(page, { replace })`；显式拼 pathname + search + hash，切页不丢 `?p`。智能落点用 replace，保证「一次项目切换 = 一条历史记录」。
+- `scripts/s3-scope-url-verify.mjs`（新，接入 gate 第 16 步）— 真浏览器 9 项 E2E：深链正交、数字 id 规范化、空项目智能落点、后退恢复、同构项目保留当前页、无 p 全库、非法 p 错误 + 逃生口、单项目渐进隐藏。
+- `scripts/sql-verify.ts` — 新增 8 项 S3 守卫（URL 真相源、保留 hash、非法 p 显式、无 p 不自动恢复、智能落点、上下文头四态、侧栏消费 compact、Layout 传 compact）。
+
+**E2E 暴露并修复的真实问题（非测试特判）**
+1. 上下文头在品牌尚未加载完成时闪现「待配置 · 去绑定品牌」→ 新增 `brandsLoading`，加载中不展示引导。
+2. 智能落点原本先 push `?p` 再 push hash，产生两条历史；浏览器后退只回到同项目上一页 → `navigate(..., { replace: true })` 合并为一条。
+3. `readScopeParam` 收到 `search + hash` 拼接串时把 hash 当查询值 → 解析前先截断 `#`。
+
+**闸门与实证**
+- build server/client exit 0；server **169/169**、client **142/142**（20 文件）；sql-verify **40/40**；gate **17/17**（含 S3 E2E 9/9 + smoke 38/38）；audit:docs PASS。
+- E2E 临时项目用唯一 slug 创建并在 finally 删除，不改变用户既有项目与品牌绑定。
+
+**诚实边界**：S4 尚未开始——键盘行业 adapter 未注册，跨行业热插拔仍只有 portable_power 一个实例；S5 的 scope 声明常驻与完整引导链也未做。

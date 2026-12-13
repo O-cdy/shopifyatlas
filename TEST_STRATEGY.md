@@ -96,5 +96,5 @@
 5. **前端测试交互深度浅**：`ProductTable.dynamic.test` 仅渲染断言，未用 `user-event` 模拟交互（虽已装）；真实交互只在 `smoke-ui`（不进 CI）→ 交互层回归仅本地闸门保障。
 6. **无测试覆盖率门槛**：任何脚本无 `coverage` 配置。
 7. **验证资产**：历史 `audit-display-names.cjs`/`verify-p3b/g1/g2.mjs` 游离脚本已于 2026-08-14 作为孤儿删除；若要补强服务端测试，应新建入 `gate` 的 verify 脚本而非恢复孤儿文件。
-8. ✅ **已修（2026-09-22，2026-12-13 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **128/128**、`test:server` **169/169**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
+8. ✅ **已修（2026-09-22，2026-12-13 再次校准；S3 后更新）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **142/142**、`test:server` **169/169**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
 9. ✅ **规则反转（2026-09-22）**：**严禁**使用 `env -u CODEBUDDY_SESSION_ID -u CLAUDE_SESSION_ID` 前缀——实测会造成静默 no-op 的「假绿」。一律裸跑 `build:server` / `build:client` / `test --workspace=client` / `gate`，判定依据为 `dist` 时间戳 + 真实 stdout（stdout 被吞时重定向 `.log` 后读取）。`npm run verify:all` 的 `&&` 链在 Windows 常 stall，拆成独立命令跑。

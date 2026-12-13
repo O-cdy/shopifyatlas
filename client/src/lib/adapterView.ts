@@ -12,6 +12,7 @@
 import type { DimensionDef, ProjectScope } from '@cia/shared';
 import type { DisplayColumn, Product } from '../services/types';
 import { FILTER_OPTIONS } from '../components/products/constants';
+export { readScopeParam } from './scopeUrl';
 
 /** 核心筛选字段（L1 通用能力），行业 adapter 只提供标签/选项，不重复实现逻辑 */
 export const CORE_FILTER_KEYS = [
@@ -31,13 +32,6 @@ export interface AdapterFilterField {
 export interface AdapterFilterView {
   core: AdapterFilterField[];
   dynamic: DisplayColumn[];
-}
-
-/** 从 URL 读取项目作用域参数（严格 opt-in：无 p 即 legacy 全库） */
-export function readScopeParam(search?: string): string | null {
-  const raw = search ?? (typeof window !== 'undefined' ? window.location.search : '');
-  const p = new URLSearchParams(raw).get('p');
-  return p?.trim() || null;
 }
 
 /** IndustryAdapter.dimensions → 表格动态列（'string' 对齐 UI 契约里的 'text'） */

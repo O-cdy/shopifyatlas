@@ -51,6 +51,59 @@
   white-space: nowrap;
 }
 
+/* ── L6 自适应容器：同一组件四种作用域形态 ── */
+.sps-scope-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sps-toggle--static {
+  flex: 1;
+  min-width: 0;
+  cursor: default;
+  border-style: dashed;
+  color: var(--paper-muted);
+}
+
+.sps-toggle--static:hover {
+  background: var(--paper-chip);
+  border-color: var(--paper-line);
+}
+
+.sps-toggle--error {
+  color: var(--paper-danger, #b91c1c);
+  border-color: var(--paper-danger, #b91c1c);
+}
+
+.sps-static-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.sps-mini-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sps-mini-btn:hover,
+.sps-mini-btn--on {
+  background: var(--paper-nav-on);
+  color: var(--paper-accent);
+}
+
 .sps-chevron {
   flex-shrink: 0;
   opacity: 0.5;

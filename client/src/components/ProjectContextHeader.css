@@ -42,6 +42,41 @@
   background: var(--paper-nav-on);
 }
 
+/* 单项目态：静态标签，不再暗示可切换 */
+.pctx-project--static {
+  cursor: default;
+  border-style: dashed;
+}
+.pctx-project--static:hover {
+  border-color: var(--paper-line);
+  background: var(--paper-chip);
+}
+
+.pctx-scope-label {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper-chip);
+  color: var(--paper-accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pctx-header--error {
+  border-color: var(--paper-danger, #b91c1c);
+}
+
+.pctx-error-text {
+  font-size: 12.5px;
+  color: var(--paper-danger, #b91c1c);
+}
+
+.pctx-option--exit {
+  border-top: 1px solid var(--paper-line);
+  color: var(--paper-muted);
+}
+
 .pctx-chevron {
   opacity: 0.6;
   transition: transform 0.2s;
