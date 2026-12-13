@@ -2,9 +2,9 @@
  * audit-docs.cjs —— 文档/脚本数字一致性护栏（防二次漂移，PR1）
  * ---------------------------------------------------------------
  * 针对六维度复盘发现的"文档数字滞后于代码"问题，做最小断言：
- *   1. test:client 142/142  —— 实跑 client 测试取权威用例数（非引用旧文档）
+ *   1. test:client 145/145  —— 实跑 client 测试取权威用例数（非引用旧文档）
  *   2. smoke:ui 38/38      —— smoke-ui.mjs 的 EXPECTED_CHECKS 常量 + check() 调用点数
- *   3. gate 17/17          —— gate.mjs STEPS 数组条目数(16) + smoke(1) = 17
+ *   3. gate 18/18          —— gate.mjs STEPS 数组条目数(17) + smoke(1) = 18
  * 任一不符 → 非零退出，提醒"改了代码/脚本须回填文档"。
  * 设计：仅做最小护栏，不替代 gate；不接入 verify:all（避免双重跑 vitest）。
  *
@@ -22,7 +22,7 @@ function assert(cond, msg) {
   if (!cond) failures++;
 }
 
-// 1) test:client 142/142 —— 实跑 client 测试取权威用例数（须走 workspace 以载入 jsdom 配置）
+// 1) test:client 145/145 —— 实跑 client 测试取权威用例数（须走 workspace 以载入 jsdom 配置）
 // shell:true 保证 Windows git-bash 下能解析 npm 可执行；strip ANSI 颜色码后再解析摘要。
 //
 // ⚠️ 2026-10-20：本环境（WorkBuddy 沙箱）的 FS broker shim 会**随机拒绝** vitest 写入
@@ -44,12 +44,12 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   if (res.status === 0 && res.count > 0) { testCount = res.count; break; }
   testCount = res.count;
 }
-if (testCount !== 142 && eperm) {
-  console.log('❌ test:client 用例数 = ' + testCount + '（期望 142）');
+if (testCount !== 145 && eperm) {
+  console.log('❌ test:client 用例数 = ' + testCount + '（期望 145）');
   console.log('   ↳ 归因：**环境 EPERM**（沙箱 FS shim 随机拒绝 vitest 写系统 TEMP），非用例失败、非文档漂移；独立重跑即可恢复。');
   failures++;
 } else {
-  assert(testCount === 142, `test:client 用例数 = ${testCount}（期望 142）`);
+  assert(testCount === 145, `test:client 用例数 = ${testCount}（期望 145）`);
 }
 
 // 2) smoke:ui 38/38 —— EXPECTED_CHECKS 常量（运行期真相源）+ check() 调用点数（开发者编辑面）
@@ -60,11 +60,11 @@ const callSites = (smoke.match(/check\(/g) || []).length;
 assert(expected === 38, `smoke-ui.mjs EXPECTED_CHECKS = ${expected}（期望 38）`);
 assert(callSites === 29, `smoke-ui.mjs check() 调用点 = ${callSites}（期望 29，运行期展开为 38 项）`);
 
-// 3) gate 17/17 —— STEPS 数组条目数(16) + smoke(1) = 17
+// 3) gate 18/18 —— STEPS 数组条目数(17) + smoke(1) = 18
 const gate = fs.readFileSync('scripts/gate.mjs', 'utf8');
 const body = (gate.match(/const STEPS = \[([\s\S]*?)\n\];/) || [])[1] || '';
 const steps = (body.match(/\bname:/g) || []).length;
-assert(steps === 16, `gate.mjs STEPS 条目 = ${steps}（期望 16，合计 17 含 smoke）`);
+assert(steps === 17, `gate.mjs STEPS 条目 = ${steps}（期望 17，合计 18 含 smoke）`);
 
 console.log('\n' + (failures === 0 ? 'AUDIT: PASS ✅' : `AUDIT: FAIL ❌ (${failures} 项不符)`));
 process.exitCode = failures === 0 ? 0 : 1;

@@ -22,7 +22,8 @@
  *  12. p4-dashboard-quality-align.cjs  仪表盘数据质量计数 == 质量筛选实际条数（防"仪表盘缺图 N、筛出 M"跨视图漂移）
  *  13. ratelimit-verify.ts  HTTP 429 端到端熔断（P3；本地 mock 实证首次即停 + 冷却期零请求 + 无脏落库）
  *  14. s3-scope-url-verify.mjs  URL 作用域真浏览器 E2E 9/9（深链/后退/智能落点/单项目渐进隐藏）
- *  15. smoke:ui.mjs     E2E 38/38（阶段4 #463 由 22 升 23；仅当后端 3001 + 前端 5173 就绪时自动跑；未就绪则三态 SKIPPED，需 ALLOW_SKIP_SMOKE=1 才允许，否则计 FAIL）
+ *  15. s4-hotplug-verify.mjs    第二行业热插拔真浏览器 E2E 8/8（契约/作用域/维度/标签筛选/双向切换）
+ *  16. smoke:ui.mjs     E2E 38/38（阶段4 #463 由 22 升 23；仅当后端 3001 + 前端 5173 就绪时自动跑；未就绪则三态 SKIPPED，需 ALLOW_SKIP_SMOKE=1 才允许，否则计 FAIL）
  *
  * 前提：已运行 `npm run build:server`（verify 脚本依赖 server/dist 编译产物）。
  * 退出码：任一功能步骤失败 → 1；全部通过 → 0。
@@ -54,6 +55,7 @@ const STEPS = [
   { name: 'p4-dashboard-quality-align 仪表盘/筛选跨视图一致', cmd: 'node', args: ['scripts/p4-dashboard-quality-align.cjs'] },
   { name: 'ratelimit-verify 限流端到端熔断', cmd: TSX_RUNNER.cmd, args: [...TSX_RUNNER.prefix, 'scripts/ratelimit-verify.ts'] },
   { name: 's3-scope-url URL 作用域真浏览器 E2E', cmd: process.execPath, args: ['scripts/s3-scope-url-verify.mjs'] },
+  { name: 's4-hotplug 第二行业热插拔真浏览器 E2E', cmd: process.execPath, args: ['scripts/s4-hotplug-verify.mjs'] },
 ];
 
 function runStep(step, timeoutMs) {

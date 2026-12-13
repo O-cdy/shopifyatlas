@@ -7,6 +7,7 @@ import type { Product } from '../services/types';
 import {
   adapterDimensionsToDisplayColumns,
   buildPresetSeries,
+  getAdapterFieldValue,
   readScopeParam,
   splitAdapterFilterFields,
 } from '../lib/adapterView';
@@ -65,5 +66,37 @@ describe('adapterView — 作用域与维度映射', () => {
     expect(series[0]).toMatchObject({ key: '1', avg: 150, count: 2 });
     expect(series[0].label).toContain('容量');
     expect(series[1]).toMatchObject({ key: '2', avg: 300, count: 1 });
+  });
+});
+
+describe('adapterView — Shopify 标签词法（第二个行业热插拔）', () => {
+  const kb = product({
+    price: 100,
+    specs: {
+      product_type: 'Keycaps',
+      tags: ['Accessory', 'KeycapLayoutSupport:75%', 'KeycapMaterial:Dye-Sub PBT'],
+    },
+  });
+
+  it('tags.<Prefix> 从 specs.tags 提取结构化标签值', () => {
+    expect(getAdapterFieldValue(kb, 'tags.KeycapLayoutSupport')).toBe('75%');
+    expect(getAdapterFieldValue(kb, 'tags.KeycapMaterial')).toBe('Dye-Sub PBT');
+    expect(getAdapterFieldValue(kb, 'tags.Connectivity')).toBeNull();
+  });
+
+  it('顶层字段优先，power 行业旧字段不受标签词法影响', () => {
+    expect(getAdapterFieldValue(product({ capacity_kwh: 2, specs: { capacity_kwh: 9 } }), 'capacity_kwh')).toBe(2);
+  });
+
+  it('键盘维度可直接驱动图表聚合，无需改组件', () => {
+    const dimsKb: DimensionDef[] = [{ key: 'tags.KeycapLayoutSupport', label: '配列兼容', type: 'enum' }];
+    const products = [
+      kb,
+      product({ id: 2, price: 200, specs: { tags: ['KeycapLayoutSupport:75%'] } }),
+      product({ id: 3, price: 80, specs: { tags: ['KeycapLayoutSupport:65%'] } }),
+    ];
+    const series = buildPresetSeries(products, { xKey: 'tags.KeycapLayoutSupport', yKey: 'price' }, dimsKb);
+    expect(series.map(s => s.key).sort()).toEqual(['65%', '75%']);
+    expect(series.find(s => s.key === '75%')).toMatchObject({ avg: 150, count: 2 });
   });
 });

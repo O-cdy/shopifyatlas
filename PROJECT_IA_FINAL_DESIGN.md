@@ -143,7 +143,7 @@ type LayoutMode = 'minimal' | 'full';
 | **S1 作用域地基** ✅ 已落地 | L2 adapter 注册表 + L3 resolveScope + 5 业务路由接 scope 注入；CI 加「未注入 scope」守卫 | ✅ 实测：无 p=1952 / 储能=1219 / 键盘=733；5 端点收窄；跨项目 0 泄漏；server 164/164；gate 16/16 |
 | **S2 组件动态化** ✅ 已落地 | L5 筛选/表格/图表接 adapter.dimensions；portable_power adapter 上线；`?p` 只读注入产品读接口 | ✅ 实测：真浏览器 11/11；无 p legacy 零变化；有 p 筛选/表格/图表由 adapter 驱动；client 128/128；server 169/169 |
 | **S3 布局自适应** ✅ 已落地 | L6 LayoutMode 双态 + L4 URL 寻址 `?p=slug`；智能落点改为「一次切换一条历史」；localStorage 降级为显式恢复入口 | ✅ 实测：真浏览器 E2E 9/9（深链/数字 id 规范化/智能落点/后退/保留当前页/全库/非法 p/单项目渐进隐藏）；client 142/142；server 169/169；sql-verify 40/40 |
-| **S4 热插拔验证** | 注册 keychron adapter，建键盘项目跑通筛选+分析 | 零改核心代码完成第二行业 |
+| **S4 热插拔验证** ✅ 已落地 | 注册 keychron adapter（product_type + `tags.<Prefix>` 结构化标签）；通用 `tags.` 取值能力；真键盘项目跑通契约→作用域→筛选→表格→图表→双向切换 | ✅ 实测：E2E 8/8；键盘=733（品牌9）、便携=1219（品牌1-4）、无 p=1952 零泄漏；标签筛选 733→21；client 145/145；server 171/171；sql-verify 44/44；gate 18/18 |
 | **S5 收尾** | scope 声明常驻上下文头、完整引导链、文档/闸门数字同步 | 全闸门绿 + 误导率 0 |
 
 ---

@@ -11,9 +11,11 @@
 import type { IndustryAdapter } from '@cia/shared';
 import { industryAdapters } from '../industryAdapter.js';
 import { PORTABLE_POWER_ADAPTER } from './portablePower.js';
+import { KEYCHRON_ADAPTER } from './keychron.js';
 
 export const BUILTIN_ADAPTERS: IndustryAdapter[] = [
   PORTABLE_POWER_ADAPTER,
+  KEYCHRON_ADAPTER,
 ];
 
 /** 幂等注册：服务启动调用；测试 clear() 后可再次调用恢复内置集。 */

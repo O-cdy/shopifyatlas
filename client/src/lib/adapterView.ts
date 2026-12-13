@@ -50,6 +50,19 @@ export function getAdapterFieldValue(p: Product, key: string): unknown {
   const top = (p as unknown as Record<string, unknown>)[key];
   if (top !== undefined && top !== null && top !== '') return top;
   const specs = (p.specs || {}) as Record<string, unknown>;
+
+  // Shopify 通用标签词法：`KeycapMaterial:Dye-Sub PBT`。
+  // 维度 key 约定 `tags.<Prefix>`，从 specs.tags 取第一个匹配前缀的值。
+  // 这是跨行业通用能力（任何用 tag taxonomy 的行业可复用），不是某个行业的特例。
+  if (key.startsWith('tags.')) {
+    const prefix = `${key.slice(5)}:`;
+    const tags = specs.tags;
+    if (Array.isArray(tags)) {
+      const hit = tags.find(t => typeof t === 'string' && t.startsWith(prefix));
+      if (hit) return hit.slice(prefix.length);
+    }
+  }
+
   return specs[key] ?? null;
 }
 
