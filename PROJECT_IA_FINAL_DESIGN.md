@@ -141,7 +141,7 @@ type LayoutMode = 'minimal' | 'full';
 | 阶段 | 内容 | 验收 |
 |---|---|---|
 | **S1 作用域地基** ✅ 已落地 | L2 adapter 注册表 + L3 resolveScope + 5 业务路由接 scope 注入；CI 加「未注入 scope」守卫 | ✅ 实测：无 p=1952 / 储能=1219 / 键盘=733；5 端点收窄；跨项目 0 泄漏；server 164/164；gate 16/16 |
-| **S2 组件动态化** | L5 筛选/表格/图表接 adapter.dimensions；portable_power adapter 上线 | 现有储能页零回归；维度由配置渲染 |
+| **S2 组件动态化** ✅ 已落地 | L5 筛选/表格/图表接 adapter.dimensions；portable_power adapter 上线；`?p` 只读注入产品读接口 | ✅ 实测：真浏览器 11/11；无 p legacy 零变化；有 p 筛选/表格/图表由 adapter 驱动；client 128/128；server 169/169 |
 | **S3 布局自适应** | L6 LayoutMode 双态 + L4 URL 寻址 `?p=slug` | 单项目极简态、多项目完整态、深链/后退一致 |
 | **S4 热插拔验证** | 注册 keychron adapter，建键盘项目跑通筛选+分析 | 零改核心代码完成第二行业 |
 | **S5 收尾** | scope 声明常驻上下文头、完整引导链、文档/闸门数字同步 | 全闸门绿 + 误导率 0 |
@@ -178,8 +178,26 @@ type LayoutMode = 'minimal' | 'full';
 
 ---
 
+## 7.6 S2 落地实证（2026-12-13）
+
+**核心改法：行业能力从组件里搬回 L2 adapter，组件只消费纯数据契约。**
+
+| 层 | 新增/改造 | 职责 |
+|---|---|---|
+| L2 | `PORTABLE_POWER_ADAPTER` + `registerBuiltinAdapters()` | 产品级校准的维度/筛选/图表预设，显式注册优先于 `industry_configs` 派生噪声 |
+| L2→L5 | `GET /api/industry-adapters?p=` + `/:key` | 前端唯一 adapter 契约入口；无 p 返回 400，非法 p 400，与数据路由共用 `resolveScope` |
+| L4 | `useScopeParam()` / `useIndustryAdapter()` | 只读 `?p`，监听 `popstate` + `ci:scope-change`；无 p 不请求、不改 UI |
+| L5 | `adapterView.ts` / `AdapterInsights.tsx` / `ProductFilters` | 维度→表格列、筛选字段拆分、chartPreset→图表三条纯映射；核心筛选仍走服务端，行业字段走 spec 客户端过滤 |
+| CI | sql-verify 新增 7 项 S2 守卫 | 防止路由内联 SQL、组件退回行业硬编码、`?p` 漏注入读接口 |
+
+**向后兼容**：无 `?p` 时 controller 不注入作用域、不请求 adapter，商品页沿用 legacy 全库视图与硬编码默认表，真浏览器实证零变化。有 `?p` 时产品列表/分面/全量分组/导出全部带 p，且筛选、表格、图表由 adapter 驱动。
+
+**验收**：真浏览器探针 11/11 PASS（契约带 p / 列表带 p / 分面带 p / 上下文文案 / adapter 筛选字段 / adapter 表格列 / adapter 图表 / 无 p 不请求契约 / 无 p 不带作用域 / 无 p 无上下文与图表 / 控制台零 error）；client 128/128、server 169/169、sql-verify 32/32。临时探针脚本已清理。
+
+---
+
 ## 8. 诚实边界
 
-- 本方案是**设计定稿**，尚未落地代码；落地从 S1 开始。
+- 本方案已落地 S1（作用域地基）与 S2（组件动态化）；S3–S5 仍待落地。
 - 「项目 = 视图」的语义需要在 UI 上解释清楚（scope 声明常驻），否则边界感弱于物理隔离方案。
 - 品牌跨项目复用下，同一品牌在两项目的数据是**同一份**，差异在维度与筛选——这是设计意图，不是 bug。

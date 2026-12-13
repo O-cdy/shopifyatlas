@@ -33,6 +33,7 @@ import { CENTER_TABS, capacityLabel } from '../components/products/constants';
 import { OverviewBar } from '../components/products/OverviewBar';
 import { ProductFilters } from '../components/products/ProductFilters';
 import { ProductTable } from '../components/products/ProductTable';
+import { AdapterInsights } from '../components/products/AdapterInsights';
 import { ProductCards } from '../components/products/ProductCards';
 import { IndustryConfigModal } from '../components/products/IndustryConfigModal';
 import { ProductCreateModal } from '../components/products/ProductCreateModal';
@@ -66,7 +67,9 @@ export function Products({ onNavigate }: ProductsProps) {
     handleVerify, toggleReviewed, handleSaveField, toggleSelectProduct,
     toggleSelectGroup, dialog, handleDeleteProduct, handleBatchDeleteProducts,
     handleExportProducts, handleProductsPageChange, isEmpty, brandFacets,
-    productsByBrand, tabCounts, seoCount, facets
+    productsByBrand, tabCounts, seoCount, facets, productCount,
+    scopeP, scopeAdapter, scopeMeta, adapterLoading,
+    adapterFilterFields, effectiveDisplayColumns, dynamicCoreFields,
   } = useProductsController();
 
   // 阶段B(#455)：已应用筛选可视 chip —— 派生自 filters 状态，供一键移除/清除；仅展示数据筛选维度（不含 sort）
@@ -118,14 +121,15 @@ export function Products({ onNavigate }: ProductsProps) {
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
             <ProductFilters
               filters={filters}
-              paginationTotal={isDynamic ? dynamicFiltered.length : pagination?.total}
+              paginationTotal={scopeAdapter || isDynamic ? productCount : pagination?.total}
               hasActiveFilters={hasActiveFilters}
               facets={facets}
               onSearchChange={(v)=>setFilters((f:any)=>({...f,search:v}))}
               onSearchEnter={(v)=>{setPage(1);fetchProducts({search:v, page:1});}}
               onFilterChange={(field,v)=>{setPage(1);setFilters((f:any)=>({...f,[field]:v}));fetchProducts({[field]:v, page:1} as any);}}
               onReset={()=>{const reset={search:'',brand:'',category:'',sub_category:'',type:'',quality:'',sortBy:'last_crawled_at',sortOrder:'DESC',region:''};setPage(1);setFilters(reset);fetchProducts({...reset, page:1});}}
-              dynamicFilterFields={isDynamic ? activeConfig!.filter_fields : undefined}
+              adapterFilterFields={adapterFilterFields}
+              dynamicFilterFields={isDynamic ? activeConfig!.filter_fields : (dynamicCoreFields.length ? dynamicCoreFields : undefined)}
               dynamicFilterValues={dynFilter}
               onDynamicFilterChange={handleDynFilterChange}
               onDynamicReset={handleDynReset}
@@ -197,10 +201,15 @@ export function Products({ onNavigate }: ProductsProps) {
           </div>
 
           <div style={{ fontSize: 11.5, color: '#94a3b8', margin: '10px 0 0' }}>
-            {isDynamic
-              ? '已切换至动态行业配置：表头与筛选器由 industry_configs 驱动；点击「⚙ 行业配置」可切换或重新推断。'
-              : '质量复核在此逐条处置；完整度总览见「仪表盘 · 数据质量」。'}
+            {scopeAdapter
+              ? `当前项目「${scopeMeta.slug || scopeP}」· 行业「${scopeAdapter.displayName}」：筛选器、表格列与图表由行业适配器驱动${adapterLoading ? '（刷新中…）' : ''}。`
+              : isDynamic
+                ? '已切换至动态行业配置：表头与筛选器由 industry_configs 驱动；点击「⚙ 行业配置」可切换或重新推断。'
+                : '质量复核在此逐条处置；完整度总览见「仪表盘 · 数据质量」。'}
           </div>
+
+          {/* S2：行业图表由 adapter.chartPresets 驱动；无 p / 无预设时零渲染 */}
+          {scopeAdapter && <AdapterInsights products={products} adapter={scopeAdapter} />}
 
           {/* G2 品牌分面计数条（零成本复用 auxProducts 区域全量；点击钻取 filters.brand + 重置 page=1，与 G1 分页协同） */}
           {!loading && brandFacets.length > 0 && (
@@ -298,8 +307,8 @@ export function Products({ onNavigate }: ProductsProps) {
                 selectedIds={selectedIds}
                 saveStatus={saveStatus}
                 reviewedIds={reviewedIds}
-                total={isDynamic ? dynamicFiltered.length : fullSet.length}
-                displayColumns={isDynamic ? activeConfig!.display_columns : undefined}
+                total={scopeAdapter || isDynamic ? productCount : fullSet.length}
+                displayColumns={effectiveDisplayColumns}
                 batchDeleting={batchDeleting}
                 onToggleBrand={(bid)=>setExpandedBrands(prev=>{const n=new Set(prev);n.has(bid)?n.delete(bid):n.add(bid);return n;})}
                 onToggleSelectGroup={toggleSelectGroup}

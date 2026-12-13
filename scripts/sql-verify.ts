@@ -168,5 +168,45 @@ for (const name of SCOPED_ROUTES) {
 check('路由层无内联作用域 SQL（均走 queryScope clause）', inlineScopeViolations.length === 0,
   inlineScopeViolations.length ? `违规: ${inlineScopeViolations.join(', ')}` : '');
 
+// ============================================================
+// S2 组件动态化闸门：行业能力必须经 adapter 契约端点输出
+// ------------------------------------------------------------
+// 契约：组件不自己解析行业配置 / 不内联 adapter SQL；统一从 adapterService
+// 取「已注册优先、industry_configs 派生兜底」的结果。内置便携储能 adapter
+// 必须带齐 dimensions / filterFields / chartPresets，供 L5 三层组件消费。
+// ============================================================
+console.log('\n[行业适配器契约闸门 (S2)]');
+
+const adapterRouteSrc = readFileSync(join(process.cwd(), 'server/src/routes/industryAdapters.ts'), 'utf8');
+check('industryAdapters 路由只走 adapterService（无内联 SQL）',
+  /adapterContractForScope/.test(adapterRouteSrc) && /findAdapterForKey/.test(adapterRouteSrc) &&
+  !/SELECT\s+.*industry_configs/i.test(adapterRouteSrc));
+
+const adapterServiceSrc = readFileSync(join(process.cwd(), 'server/src/scope/adapterService.ts'), 'utf8');
+check('adapterService 复用 L3 resolveScope（不另造项目解析）',
+  /resolveScope\s*\(/.test(adapterServiceSrc) && /AdapterScopeRequired/.test(adapterServiceSrc));
+
+const builtinIndexSrc = readFileSync(join(process.cwd(), 'server/src/scope/adapters/index.ts'), 'utf8');
+const portableAdapterSrc = readFileSync(join(process.cwd(), 'server/src/scope/adapters/portablePower.ts'), 'utf8');
+check('内置便携储能 adapter 已注册（热插拔单入口）',
+  /PORTABLE_POWER_ADAPTER/.test(builtinIndexSrc) && /industryAdapters\.register/.test(builtinIndexSrc));
+check('便携储能 adapter 提供 dimensions / filterFields / chartPresets',
+  /dimensions:\s*\[/.test(portableAdapterSrc) &&
+  /filterFields:\s*\[/.test(portableAdapterSrc) &&
+  /chartPresets:\s*\[/.test(portableAdapterSrc));
+
+const adapterViewSrc = readFileSync(join(process.cwd(), 'client/src/lib/adapterView.ts'), 'utf8');
+check('前端维度映射层提供表格/筛选/图表三条纯映射',
+  /adapterDimensionsToDisplayColumns/.test(adapterViewSrc) &&
+  /splitAdapterFilterFields/.test(adapterViewSrc) &&
+  /buildPresetSeries/.test(adapterViewSrc));
+
+const controllerSrc = readFileSync(join(process.cwd(), 'client/src/hooks/useProductsController.ts'), 'utf8');
+const productFiltersSrc = readFileSync(join(process.cwd(), 'client/src/components/products/ProductFilters.tsx'), 'utf8');
+check('商品控制器把 ?p 注入所有产品读接口（无 p 保持 legacy）',
+  /useScopeParam/.test(controllerSrc) && /scopeP\s*\|\|\s*undefined/.test(controllerSrc));
+check('筛选组件消费 adapterFilterFields（不只看硬编码 FILTER_OPTIONS）',
+  /adapterFilterFields/.test(productFiltersSrc) && /\(adapterFilterFields\s*\|\|\s*\[\]\)\.map/.test(productFiltersSrc));
+
 console.log(`\nSQL 工具单元验证：${pass} 通过 / ${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);

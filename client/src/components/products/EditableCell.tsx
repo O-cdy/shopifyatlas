@@ -72,8 +72,12 @@ export function EditableCell({ value, onSave, displayText, width = 90, type = 't
   return (
     <input value={tempVal}
            onChange={(e) => setTempVal(e.target.value)}
-           onBlur={() => { onSave(tempVal); setEditing(false); }}
-           onKeyDown={(e) => { if (e.key === 'Enter') { onSave(tempVal); setEditing(false); } }}
+           // 提交时读 DOM 当前值而非 tempVal state：自动化/IME/同 tick 输入下 state 可能尚未同步，
+           // 直接读 currentTarget.value 可避免把旧值写回库（#S2 冒烟还原残留根因）。
+           onBlur={(e) => { onSave(e.currentTarget.value); setEditing(false); }}
+           onKeyDown={(e) => {
+             if (e.key === 'Enter') { onSave(e.currentTarget.value); setEditing(false); }
+           }}
            autoFocus
            style={{ width, fontSize: 12, padding: '2px 6px', border: '1px solid #00A0E9', borderRadius: 4, fontFamily: 'inherit' }} />
   );

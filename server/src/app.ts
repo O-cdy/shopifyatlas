@@ -25,6 +25,8 @@ import reportsRouter from './routes/reports.js';
 import blogsRouter from './routes/blogs.js';
 import catalogRouter from './routes/catalog.js';
 import industryConfigsRouter from './routes/industryConfigs.js';
+import industryAdaptersRouter from './routes/industryAdapters.js';
+import { registerBuiltinAdapters } from './scope/adapters/index.js';
 import settingsRouter from './routes/settings.js';
 import systemRouter from './routes/system.js';
 import projectsRouter from './routes/projects.js';
@@ -32,6 +34,9 @@ import { authMiddleware } from './middleware/auth.js';
 
 export function createApp(): express.Application {
   const app = express();
+
+  // S2：内置行业适配器热插拔注册（幂等；显式注册优先于 industry_configs 派生）
+  registerBuiltinAdapters();
 
   // 基础中间件
   app.use(helmet({
@@ -86,6 +91,8 @@ export function createApp(): express.Application {
   app.use('/api/blogs', blogsRouter);
   // G3：行业配置（通用字段自动推断落库）—— 须在 /api catch-all 之前挂载
   app.use('/api/industry-configs', industryConfigsRouter);
+  // S2：行业适配器契约（L5 动态筛选/表格/图表的单一来源）
+  app.use('/api/industry-adapters', industryAdaptersRouter);
   // S2：傻瓜式代理设置（须在 /api catch-all 之前挂载，避免被 catalog 吞掉）
   app.use('/api/settings', settingsRouter);
   app.use('/api/system', systemRouter);

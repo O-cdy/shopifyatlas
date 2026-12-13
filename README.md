@@ -256,8 +256,8 @@ competitive-intelligence-agent/
 交付前须通过五道闸门（项目宪法要求；建议**逐条独立跑**，勿用 `npm run verify:all` 的 `&&` 链——Windows 下常 stall）：
 1. `npm run build:server` — shared + 后端 tsc 编译 + 迁移拷贝
 2. `npm run build:client` — 前端 tsc -b + vite 生产构建
-3. `npm run test --workspace=client` — 前端 vitest **120** 项单测（14 文件）
-   `npm run test --workspace=server` — 后端 vitest **164** 项（19 文件）
+3. `npm run test --workspace=client` — 前端 vitest **128** 项单测（17 文件）
+   `npm run test --workspace=server` — 后端 vitest **169** 项（20 文件）
 4. `scripts/smoke-ui.mjs` — Puppeteer 端到端冒烟 **38** 项（仪表盘/采集/商品与内容/价格分析/报告/品牌与行业/系统设置）
 5. `node scripts/gate.mjs` — 功能验证聚合 **15 步 + 条件 E2E `smoke:ui` = 16 步**（产品 CRUD、博客入库、报告删除、鉴权中间件、代理解析与凭据脱敏、Storefront 门控、质量分面一致性等）
 

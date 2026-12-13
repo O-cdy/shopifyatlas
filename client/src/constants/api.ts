@@ -61,6 +61,9 @@ export const API = {
   industryConfigKey: (key: string) => `${API_BASE}/industry-configs/${key}`,
   industryConfigInfer: (siteId: number) => `${API_BASE}/industry-configs/sites/${siteId}/infer-schema`,
   industryConfigApply: (siteId: number) => `${API_BASE}/industry-configs/sites/${siteId}/apply-schema`,
+  // S2：行业适配器契约（L5 动态筛选/表格/图表的数据源）
+  industryAdapters: `${API_BASE}/industry-adapters`,
+  industryAdapterKey: (key: string) => `${API_BASE}/industry-adapters/${encodeURIComponent(key)}`,
 
   // S2（傻瓜式代理）：设置持久化
   proxySettings: `${API_BASE}/settings/proxy`,

@@ -237,6 +237,14 @@ try {
   // 【关键修复 #322】原实现在 keyboard.press('Enter') 后立即 reverted=true，未验证 PUT 落库；
   // 虚拟化重渲染下 click/Enter 可能落在 detach 节点 → 改名静默 no-op → 残留 SELFTEST → 闸门假失败(flake)。
   // 改为「Enter 后轮询 DB：SELFTEST 计数归零才视为成功」，失败则整轮重放，最多 4 次，杜绝竞态。
+  // 【S2 加固】保存成功后 controller 会并发刷新当前页 + 全量分组；DOM 可能晚于 DB 落库 ~2s。
+  // 先等 testVal 真正在表格里渲染出来再进入还原循环，避免前几轮 spanEl 为 null 白耗重试额度。
+  await page.waitForFunction(
+    (nm) => [...document.querySelectorAll('.product-table tbody tr td:nth-child(3)')]
+      .some(td => td.textContent.includes(nm)),
+    { timeout: 12000 },
+    testVal,
+  ).catch(() => { /* 交由下方 check 精确失败 */ });
   let reverted = false;
   for (let attempt = 0; attempt < 4 && !reverted; attempt++) {
     // 【关键修复 #578·还原态】用 evaluateHandle 取「含 testVal 行的可点击 span」的 live ElementHandle。
@@ -258,7 +266,7 @@ try {
       }, testVal);
       spanEl = spanHandle.asElement();
     } catch { spanEl = null; }
-    if (!spanEl) { await new Promise(r => setTimeout(r, 400)); continue; }
+    if (!spanEl) { await new Promise(r => setTimeout(r, 800)); continue; }
     try {
       await spanEl.click();
       await page.waitForSelector('.product-table tbody tr td:nth-child(3) input', { timeout: 6000 });

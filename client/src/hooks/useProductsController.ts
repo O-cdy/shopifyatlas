@@ -18,12 +18,27 @@ import { useRegion } from '../context/RegionContext';
 import type { Product, PaginatedResponse, IndustryConfig } from '../services/types';
 import { toast } from '../components/toastStore';
 import { useConfirm } from '../hooks/useConfirm';
+import { useScopeParam, useIndustryAdapter } from './useIndustryAdapter';
+import {
+  adapterDimensionsToDisplayColumns,
+  getAdapterFieldValue,
+  splitAdapterFilterFields,
+} from '../lib/adapterView';
 import { type CenterTab } from '../components/products/constants';
 
 export const FILTERS_STORAGE_KEY = 'ci:products:filters';
 
+export const DEFAULT_PRODUCT_FILTERS = {
+  search: '', brand: '', category: '', sub_category: '', type: '',
+  quality: '', sortBy: 'last_crawled_at', sortOrder: 'DESC',
+  region: '',
+};
+
 export function useProductsController() {
   const { region } = useRegion();
+  /** S2：只读 ?p 作用域；无 p 时所有请求与组件保持 legacy 行为 */
+  const scopeP = useScopeParam();
+  const industry = useIndustryAdapter(scopeP);
   const [activeTab, setActiveTab] = useState<CenterTab>('product');
   const [overviewOpen, setOverviewOpen] = useState(true);
   const [seoOpen, setSeoOpen] = useState(false);
@@ -57,11 +72,7 @@ export function useProductsController() {
       const saved = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (saved) return JSON.parse(saved);
     } catch {/* ignore */}
-    return {
-      search: '', brand: '', category: '', sub_category: '', type: '',
-      quality: '', sortBy: 'last_crawled_at', sortOrder: 'DESC',
-      region: '',  // F3(#350)：产品筛选器区域字段
-    };
+    return { ...DEFAULT_PRODUCT_FILTERS };
   });
 
   // v3: 是否有活跃筛选（控制"重置"按钮显隐）
@@ -125,29 +136,55 @@ export function useProductsController() {
   useEffect(() => { loadConfigList(); }, [loadConfigList]);
   useEffect(() => { loadActiveConfig(activeKey); }, [activeKey, loadActiveConfig]);
 
-  /** 是否进入动态渲染模式：有配置明细 且 非默认便携储能种子（保证默认 UI 零变化） */
-  const isDynamic = !!activeConfig && activeKey !== DEFAULT_INDUSTRY;
+  /** G4 旧路径：手动切换行业配置且非默认种子（默认 UI 零变化） */
+  const isLegacyDynamic = !!activeConfig && activeKey !== DEFAULT_INDUSTRY;
+
+  /** S2 新路径：项目作用域 adapter 驱动维度（无 p 时为 null，legacy 零变化） */
+  const scopeAdapter = industry.adapter;
+  const adapterFilterView = useMemo(
+    () => scopeAdapter ? splitAdapterFilterFields(scopeAdapter.filterFields) : { core: [], dynamic: [] },
+    [scopeAdapter],
+  );
+  const adapterDisplayColumns = useMemo(
+    () => scopeAdapter ? adapterDimensionsToDisplayColumns(scopeAdapter.dimensions) : [],
+    [scopeAdapter],
+  );
+
+  /** 统一动态视图契约：旧 G4 配置优先，其次 S2 adapter */
+  const effectiveDynamicFields = isLegacyDynamic ? (activeConfig!.filter_fields || []) : adapterFilterView.dynamic;
+  const effectiveDisplayColumns = isLegacyDynamic
+    ? activeConfig!.display_columns
+    : (adapterDisplayColumns.length ? adapterDisplayColumns : undefined);
+  const isFilterDynamic = effectiveDynamicFields.length > 0;
+
+  /** 切换项目时清空 spec 级筛选与核心筛选，避免把 A 项目的筛选条件带到 B 项目 */
+  useEffect(() => {
+    setDynFilter({});
+    setFilters({ ...DEFAULT_PRODUCT_FILTERS });
+  }, [scopeP]);
 
   /** 动态模式：客户端按 dynFilter 过滤已加载产品（spec 字段）。
    *  必须 useMemo：本值最终流入 BrandTable 的虚拟滚动 resetSignal，
    *  若每次渲染都产出新数组引用，会触发「reset→setState→重渲染」自激循环
    *  （React 报 Maximum update depth exceeded ... in <tr>）。 */
+  const matchesDynamicFilter = useCallback((p: Product) => (
+    effectiveDynamicFields.every((f) => {
+      const v = dynFilter[f.key];
+      if (!v) return true;
+      const val = getAdapterFieldValue(p, f.key);
+      if (f.type === 'number') return Number(val) >= Number(v);
+      if (f.type === 'boolean') return String(val) === v;
+      return String(val ?? '').includes(String(v));
+    })
+  ), [effectiveDynamicFields, dynFilter]);
+
   const dynamicFiltered = useMemo(() => (
-    isDynamic
-      ? products.filter(p => {
-          return Object.entries(dynFilter).every(([k, v]) => {
-            if (!v) return true;
-            const sp = (p.specs || {}) as Record<string, any>;
-            const raw = (p as Record<string, any>)[k];
-            const val = raw !== undefined && raw !== null && raw !== '' ? raw : sp[k];
-            const field = (activeConfig!.filter_fields || []).find(f => f.key === k);
-            if (field?.type === 'number') return Number(val) >= Number(v);
-            if (field?.type === 'boolean') return String(val) === v;
-            return String(val) === String(v);
-          });
-        })
-      : products
-  ), [isDynamic, products, dynFilter, activeConfig]);
+    isFilterDynamic ? products.filter(matchesDynamicFilter) : products
+  ), [isFilterDynamic, products, matchesDynamicFilter]);
+
+  const dynamicFullSet = useMemo(() => (
+    isFilterDynamic ? fullSet.filter(matchesDynamicFilter) : fullSet
+  ), [isFilterDynamic, fullSet, matchesDynamicFilter]);
 
   const handleDynFilterChange = (k: string, v: string) =>
     setDynFilter(prev => ({ ...prev, [k]: v }));
@@ -168,7 +205,11 @@ export function useProductsController() {
   // 显式传入新值可绕过闭包延迟，避免"发旧参数请求→被正确请求覆盖/反覆盖"的竞态。
   // R7-FIX: override 同时支持传入 region（区域切换时 RegionSwitcher 回调拿到的是新 region，
   // 但 fetchProducts 闭包捕获的是旧 region；把 region 也纳入 override + deps，杜绝切换区域后请求旧区域）。
+  // S2-FIX: 增加序号守卫——保存后 fetchProducts 与初始/筛选中的在途请求可能乱序返回，
+  // 旧响应若后到会把 UI 回滚成旧值（冒烟实证：PUT 已写库但表格仍显示原名）。
+  const productsSeqRef = useRef(0);
   const fetchProducts = useCallback(async (overrideParams?: Partial<typeof filters> & { region?: string; page?: number; pageSize?: number }) => {
+    const seq = ++productsSeqRef.current;
     setLoading(true);
     try {
       const effective = { ...filters, ...overrideParams };
@@ -181,26 +222,29 @@ export function useProductsController() {
         type: effective.type, quality: effective.quality,
         sortBy: effective.sortBy, sortOrder: effective.sortOrder,
         region: regionToUse, page: pageToUse, pageSize: pageSizeToUse,
+        p: scopeP || undefined,
       });
+      if (seq !== productsSeqRef.current) return;
       setProducts(data?.data || []);
       setPagination(data);
       setLoadError(null);
     } catch (err: any) {
+      if (seq !== productsSeqRef.current) return;
       console.error('加载产品失败:', err);
       setLoadError(err?.message || '加载产品失败');
     } finally {
-      setLoading(false);
+      if (seq === productsSeqRef.current) setLoading(false);
     }
-  }, [filters, region, page, pageSize]);
+  }, [filters, region, page, pageSize, scopeP]);
 
   // 区域全量数据（供 SEO Tab 与其计数使用）；随区域变化刷新，不受产品筛选影响
   useEffect(() => {
     let cancelled = false;
-    getProducts({ region, pageSize: 5000 })
+    getProducts({ region, pageSize: 5000, p: scopeP || undefined })
       .then(r => { if (!cancelled) { setAuxProducts(r?.data || []); setAuxError(null); } })
       .catch((err: any) => { if (!cancelled) { setAuxProducts([]); setAuxError(err?.message || '加载 SEO 数据失败'); } });
     return () => { cancelled = true; };
-  }, [region]);
+  }, [region, scopeP]);
 
   // 非动态模式：拉取「服务端过滤后的全量集合」(pageSize 5000) 供品牌分组使用。
   // 复用 /api/products 同一过滤逻辑（服务端单一事实源），避免客户端重复过滤导致口径漂移；
@@ -210,7 +254,8 @@ export function useProductsController() {
   // 由「筛选变化 effect」与「保存/删除后」共同驱动；seq 序号丢弃过期响应，防并发覆盖。
   const fullSetSeqRef = useRef(0);
   const fetchFullSet = useCallback(async () => {
-    if (isDynamic) { setFullSet([]); return; }
+    // 旧 G4 手动行业配置没有服务端 spec 过滤，跳过；S2 adapter 模式仍走服务端全量分组。
+    if (isLegacyDynamic) { setFullSet([]); return; }
     const seq = ++fullSetSeqRef.current;
     try {
       const r = await getProducts({
@@ -219,21 +264,22 @@ export function useProductsController() {
         type: filters.type, quality: filters.quality,
         sortBy: filters.sortBy, sortOrder: filters.sortOrder,
         region, page: 1, pageSize: 5000,
+        p: scopeP || undefined,
       });
       if (seq === fullSetSeqRef.current) setFullSet(r?.data || []);
     } catch {
       if (seq === fullSetSeqRef.current) setFullSet([]);
     }
-  }, [filters, region, isDynamic]);
+  }, [filters, region, isLegacyDynamic, scopeP]);
 
   useEffect(() => { fetchFullSet(); }, [fetchFullSet]);
 
   /** P2：SEO 区域全量加载失败后的重试入口（供 Products SEO Tab ErrorState 使用）。 */
   const reloadAux = useCallback(() => {
-    getProducts({ region, pageSize: 5000 })
+    getProducts({ region, pageSize: 5000, p: scopeP || undefined })
       .then(r => { setAuxProducts(r?.data || []); setAuxError(null); })
       .catch((err: any) => { setAuxProducts([]); setAuxError(err?.message || '加载 SEO 数据失败'); });
-  }, [region]);
+  }, [region, scopeP]);
 
   // 博客总数（跨区域，独立 blogs 表）：供博客 Tab 徽章计数
   useEffect(() => {
@@ -251,6 +297,7 @@ export function useProductsController() {
     getProductFacets({
       search: filters.search, brand: filters.brand, category: filters.category,
       sub_category: filters.sub_category, type: filters.type, quality: filters.quality, region,
+      p: scopeP || undefined,
     })
       .then((r: any) => {
         if (!cancelled && r?.data) {
@@ -264,7 +311,7 @@ export function useProductsController() {
       })
       .catch(() => { /* silent：分面预显失败不阻断主列表 */ });
     return () => { cancelled = true; };
-  }, [filters, region]);
+  }, [filters, region, scopeP]);
 
   /* ---- 操作处理 ---- */
   const handleOpenSource = async (p: Product, e?: React.MouseEvent) => {
@@ -400,6 +447,7 @@ export function useProductsController() {
     if (filters.type) params.type = filters.type;
     if (filters.quality) params.quality = filters.quality;
     if (region) params.region = region;
+    if (scopeP) params.p = scopeP;
     window.open(productsExportUrl(params), '_blank');
   };
   /** G1：翻页后平滑滚动到列表区顶部（而非整页最顶），让用户从新一页第一条看起 */
@@ -435,7 +483,9 @@ export function useProductsController() {
    * 必须 useMemo：groups[bid].items 会作为 items prop 传入 BrandTable，
    * 并经 sortedItems→rows 成为 useWindowing 的 resetSignal；未 memo 时每次渲染
    * 都是新数组引用 → reset() 每渲染必触发 → setState → 无限重渲染。 */
-  const groupingSource = !isDynamic && fullSet.length > 0 ? fullSet : dynamicFiltered;
+  const groupingSource = !isLegacyDynamic && (fullSet.length > 0 || isFilterDynamic)
+    ? dynamicFullSet
+    : dynamicFiltered;
   const productsByBrand = useMemo(() => groupingSource.reduce((groups, p) => {
     const bid = p.brand_id;
     if (!groups[bid]) groups[bid] = { brandName: p.brand_name || '未知', items: [] as Product[] };
@@ -444,7 +494,9 @@ export function useProductsController() {
   }, {} as Record<number, { brandName: string; items: Product[] }>), [groupingSource]);
 
   /* ---- 各 Tab 计数（动态模式用过滤后计数） ---- */
-  const productCount = isDynamic ? dynamicFiltered.length : (pagination?.total ?? products.length);
+  const productCount = (isLegacyDynamic || scopeAdapter)
+    ? groupingSource.length
+    : (pagination?.total ?? products.length);
   const tabCounts: Record<CenterTab, number> = {
     product: productCount,
     blog: blogTotal,
@@ -470,11 +522,15 @@ export function useProductsController() {
     batchDeleting, createModalOpen, setCreateModalOpen, variantsModalProductId,
     setVariantsModalProductId, configList, activeKey, activeConfig,
     dynFilter, configModalOpen, setConfigModalOpen, loadConfigList,
-    loadActiveConfig, isDynamic, dynamicFiltered, handleDynFilterChange,
+    loadActiveConfig, isDynamic: isLegacyDynamic, dynamicFiltered, handleDynFilterChange,
     handleDynReset, handleSwitchIndustry, fetchProducts, handleOpenSource,
     handleVerify, toggleReviewed, handleSaveField, toggleSelectProduct,
     toggleSelectGroup, dialog, handleDeleteProduct, handleBatchDeleteProducts,
     handleExportProducts, handleProductsPageChange, isEmpty, brandFacets,
-    productsByBrand, tabCounts, seoCount, facets
+    productsByBrand, tabCounts, seoCount, facets, productCount,
+    /* S2 适配器契约 */
+    scopeP, scopeAdapter, scopeMeta: industry.scope, adapterLoading: industry.loading,
+    adapterFilterFields: adapterFilterView.core, adapterDisplayColumns,
+    effectiveDisplayColumns, dynamicCoreFields: adapterFilterView.dynamic,
   };
 }

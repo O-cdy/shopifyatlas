@@ -1,13 +1,14 @@
 import { FILTER_OPTIONS } from './constants';
 import { FilterPill } from './FilterPill';
 import type { DisplayColumn } from '../../services/types';
+import type { AdapterFilterField } from '../../lib/adapterView';
 
 interface ProductFiltersProps {
   filters: {
     search: string; brand: string; category: string; sub_category: string;
     type: string; quality: string; sortBy: string; sortOrder: string;
     region: string;
-  };
+  } & Record<string, string>;
   paginationTotal: number | undefined;
   hasActiveFilters: boolean;
   onSearchChange: (value: string) => void;
@@ -16,6 +17,8 @@ interface ProductFiltersProps {
   onReset: () => void;
   /** G4：动态行业筛选器（来自 industry_configs.filter_fields）。传入即走客户端筛选分支 */
   dynamicFilterFields?: DisplayColumn[];
+  /** S2：来自 IndustryAdapter 的核心筛选字段（标签/选项由 adapter 提供，筛选逻辑仍走服务端） */
+  adapterFilterFields?: AdapterFilterField[];
   dynamicFilterValues?: Record<string, string>;
   onDynamicFilterChange?: (key: string, value: string) => void;
   onDynamicReset?: () => void;
@@ -28,12 +31,13 @@ interface ProductFiltersProps {
 export function ProductFilters({
   filters, paginationTotal, hasActiveFilters,
   onSearchChange, onSearchEnter, onFilterChange, onReset,
-  dynamicFilterFields, dynamicFilterValues, onDynamicFilterChange, onDynamicReset,
+  dynamicFilterFields, adapterFilterFields, dynamicFilterValues, onDynamicFilterChange, onDynamicReset,
   industryConfigButton, facets,
 }: ProductFiltersProps) {
-  const isDynamic = !!dynamicFilterFields && dynamicFilterFields.length > 0;
+  const isDynamic = (!!dynamicFilterFields && dynamicFilterFields.length > 0) ||
+                    (!!adapterFilterFields && adapterFilterFields.length > 0);
   const dynValues = dynamicFilterValues || {};
-  const hasDynFilters = isDynamic && Object.values(dynValues).some(v => v);
+  const hasDynFilters = !!dynamicFilterFields && dynamicFilterFields.length > 0 && Object.values(dynValues).some(v => v);
 
   return (
     <div className="filter-bar-v3">
@@ -45,15 +49,34 @@ export function ProductFilters({
           <span className="fb3-count">{paginationTotal} 条结果</span>
         )}
         {(hasActiveFilters || hasDynFilters) && (
-          <button className="fb3-reset" onClick={() => isDynamic ? onDynamicReset?.() : onReset()}>↺ 重置</button>
+          <button className="fb3-reset" onClick={() => {
+            if (dynamicFilterFields?.length && adapterFilterFields?.length) {
+              onReset();
+              onDynamicReset?.();
+            } else if (isDynamic) {
+              onDynamicReset?.() || onReset();
+            } else {
+              onReset();
+            }
+          }}>↺ 重置</button>
         )}
         {industryConfigButton}
       </div>
       {isDynamic ? (
-        /* G4：动态行业筛选器（客户端，按 spec 字段过滤） */
+        /* S2/G4：adapter 核心字段走服务端筛选；行业字段走客户端 spec 过滤 */
         <div className="fb3-row">
-          {dynamicFilterFields!.map(f => (
-            <span key={f.key} className="fb3-pill">
+          {(adapterFilterFields || []).map(f => (
+            <FilterPill
+              key={`core-${f.key}`}
+              label={f.label}
+              options={f.options}
+              value={filters[f.key] || ''}
+              counts={facets?.[f.key]}
+              onChange={(v) => onFilterChange(f.key, v)}
+            />
+          ))}
+          {(dynamicFilterFields || []).map(f => (
+            <span key={`dyn-${f.key}`} className="fb3-pill">
               <span className="fb3-pill-label">{f.label}</span>
               {f.type === 'enum' ? (
                 <select className="fb3-select" value={dynValues[f.key] || ''}
@@ -69,16 +92,16 @@ export function ProductFilters({
                   <option value="false">否</option>
                 </select>
               ) : (
-                /* number：最小阈值 */
-                <input className="fb3-select" style={{ width: 72 }}
-                       placeholder={`≥${f.unit ? ' ' + f.unit : ''}`}
+                /* number/text：数值阈值或文本匹配 */
+                <input className="fb3-select" style={{ width: f.type === 'number' ? 72 : 110 }}
+                       placeholder={f.type === 'number' ? `≥${f.unit ? ' ' + f.unit : ''}` : '包含…'}
                        value={dynValues[f.key] || ''}
                        onChange={(e) => onDynamicFilterChange?.(f.key, e.target.value)} />
               )}
             </span>
           ))}
           <span style={{ fontSize: 11.5, color: '#94a3b8', alignSelf: 'center' }}>
-            动态筛选（按行业字段，客户端）
+            动态筛选（由行业适配器驱动）
           </span>
         </div>
       ) : (

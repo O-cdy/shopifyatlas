@@ -1,7 +1,7 @@
 import axios, { type AxiosRequestConfig } from 'axios';
 import { API } from '../constants/api';
 import type { DisplayColumn, IndustryConfig, InferredIndustry } from './types';
-import type { ProxyProfileView } from '@cia/shared';
+import type { ProxyProfileView, IndustryAdapter, ProjectScope } from '@cia/shared';
 import { toast } from '../components/toastStore';
 import { getApiToken } from './authToken';
 
@@ -471,6 +471,22 @@ export async function applySchemaForSite(siteId: number): Promise<{
   data: InferredIndustry; persisted: boolean; config?: IndustryConfig; note?: string;
 }> {
   return apiClient.post(API.industryConfigApply(siteId));
+}
+
+/** S2：按项目作用域取行业适配器契约（无 p 返回 null，调用方保持 legacy UI） */
+export interface IndustryAdapterContract {
+  data: IndustryAdapter;
+  scope: Omit<ProjectScope, 'adapter'>;
+}
+
+export async function getIndustryAdapter(p?: string | null): Promise<IndustryAdapterContract | null> {
+  if (!p) return null;
+  return apiClient.get(`${API.industryAdapters}?p=${encodeURIComponent(p)}`, { silent: true } as any);
+}
+
+/** S2：按行业 key 取适配器（调试 / 非项目场景；404 与 400 由调用方兜底） */
+export async function getIndustryAdapterByKey(key: string): Promise<{ data: IndustryAdapter }> {
+  return apiClient.get(API.industryAdapterKey(key), { silent: true } as any);
 }
 
 // ==================== S2（傻瓜式代理）：多配置 CRUD ====================

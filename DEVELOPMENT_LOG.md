@@ -865,3 +865,45 @@ Puppeteer 实测（dev 5173/prod 等效）：
 - 真 API 实证：无 p=1952 全库 / 储能项目=1219 / 键盘项目=733；invalid p=400；analysis/reports/tasks 各自收窄；跨项目泄漏=0
 
 **诚实边界**：S1 只做数据作用域地基；前端尚未发送 `?p=`（S3 URL 寻址），故真实 UI 切换项目数据仍不变——属预期，S3 接通。行业能力（adapter 维度）已可解析但组件层尚未消费（S2）。
+
+---
+
+## S2 组件动态化落地（2026-12-13）· Scope-First Adaptive Workspace
+
+**设计依据**：`PROJECT_IA_FINAL_DESIGN.md` S2。S1 把作用域做实后，S2 把「行业能力」从组件硬编码搬回 L2 adapter，组件只消费纯数据契约，完成 L5 层解耦。
+
+**新增源码文件（宪法 §5 登记）**：
+- `server/src/scope/adapters/portablePower.ts` — 产品级校准的便携储能 adapter：4 个展示维度、10 个筛选字段（核心 7 + 行业 3）、3 个图表预设、质量判据。显式注册优先于 `industry_configs` 自动推断的噪声字段。
+- `server/src/scope/adapters/index.ts` — 内置 adapter 热插拔单入口；新增行业只加一行 `BUILTIN_ADAPTERS`。
+- `server/src/scope/adapterService.ts` — L2↔L3 桥接：`findAdapterForKey(key, db?)` / `adapterContractForScope(p, db?)`，复用 `resolveScope`；无 p 抛 `AdapterScopeRequired`，非法 p 沿用 `ScopeNotFound`。
+- `server/src/routes/industryAdapters.ts` — `GET /api/industry-adapters?p=` 与 `/:key`，只做 HTTP 状态映射，零内联 SQL。
+- `server/src/scope/__tests__/adapterService.test.ts` — 5 例，守卫无 p/非法 p/有效 p/配置派生/未知 key。
+- `client/src/lib/adapterView.ts` — 纯映射层：`readScopeParam`、`adapterDimensionsToDisplayColumns`、`splitAdapterFilterFields`、`buildPresetSeries`，无 React/DOM/API 依赖。
+- `client/src/hooks/useIndustryAdapter.ts` — 只读 `?p` + 契约加载 + `popstate`/`ci:scope-change` 同步；失败静默回退 legacy。
+- `client/src/components/products/AdapterInsights.tsx` — 由 `chartPresets` 驱动的行业图表，空态零渲染。
+- `client/src/__tests__/adapterView.test.ts` / `ProductFilters.adapter.test.tsx` / `AdapterInsights.test.tsx` — 8 例，锁定维度映射与三条组件链。
+
+**关键设计决策（第一性）**：
+- **严格 opt-in 延续**：无 `?p` 不请求 adapter、不注入产品读接口，商品页保持 legacy 全库 + 原硬编码表；这是 S1 实证约束的延续，避免把未归属品牌或键盘维度误套到储能视图。
+- **核心筛选仍走服务端**：adapter 的 `filterFields` 拆成核心字段（brand/category/type/sub_category/quality/region/sortBy）与行业字段（spec 维度）。前者沿用 `/api/products` 的分页/分面语义；后者沿用既有 G4 客户端 spec 过滤，避免为动态字段重写后端查询。
+- **显式注册 > 自动推断**：活库 `portable_power` 之外还存在 `bluetti`/`anker_solix`/`keychron` 的自动推断配置，含 `"[object Object]"` 等噪声。S2 只上线产品级校准的便携储能 adapter；键盘行业留待 S4 用显式 adapter 验证热插拔。
+- **双向寻址预埋**：`useScopeParam` 已监听 `popstate` 与自定义 `ci:scope-change`，S3 只需推进 URL 即可复用，不改组件契约。
+
+**改造文件**：
+- `server/src/app.ts` — 启动时幂等注册内置 adapter，挂载 `/api/industry-adapters`（catch-all 之前）。
+- `client/src/services/api.ts` / `constants/api.ts` — 新增适配器契约方法（静默失败，不刷全局 toast）。
+- `client/src/hooks/useProductsController.ts` — 只读 `?p` 并注入 products/facets/fullSet/export；拆出 legacy dynamic 与 adapter dynamic 两条路径；切项目时清空筛选；adapter 模式仍拉服务端全量分组（修复 G4 旧路径只聚合当前页的体验缺口）。
+- `client/src/pages/Products.tsx` / `ProductFilters.tsx` — 消费 adapter 的筛选字段、表格列与图表；上下文文案明确「当前项目 · 行业」。
+- `scripts/sql-verify.ts` — 新增 7 项 S2 守卫（契约端点无内联 SQL、复用 L3、内置 adapter 注册、三类能力齐备、前端三条纯映射、`?p` 注入、筛选组件消费 adapter）。
+
+**S2 冒烟暴露的附带修复（产品级，非测试特判）**：
+- `useProductsController.fetchProducts` 增加请求序号守卫：保存后刷新与首屏/筛选中的在途请求可能乱序返回，旧响应后到会把表格回滚成旧值（实证：PUT 已写库但 UI 仍显示原名）。
+- `EditableCell` 提交时改读 `e.currentTarget.value` 而非 `tempVal` state，规避同 tick/IME/自动化输入下 state 尚未同步导致写回旧值。
+- `smoke-ui.mjs` 还原段先等 testVal 真正在表格渲染再进入重试，避免 DOM 晚于 DB ~2s 时白耗重试额度；不改断言数（仍 38）。
+
+**闸门与实证**：
+- build server/client exit 0；server **169/169**（+5）、client **128/128**（+8）；sql-verify 32/32。
+- 真浏览器探针 11/11 PASS：契约/列表/分面均带 p；上下文、筛选、表格列、图表由 adapter 驱动；无 p 不请求契约、不带作用域、无项目上下文与行业图表；控制台零 error。临时探针脚本已清理。
+- API 边界：无 p=400、非法 p=400、按 key 查询=200。
+
+**诚实边界**：S2 只做「只读 `?p` + 组件动态化」；项目切换器尚未写 URL，也未实现单项目/多项目双态布局——这两项属 S3。当前有项目上下文时仍只会读取 URL 里的 p，用户从侧栏切项目不会自动改数据视图，S3 接通后消除。

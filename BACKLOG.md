@@ -14,7 +14,7 @@
 | D-5 | URL→region 单源专项（后端 region 审计 + 22 单测迁移） | 与 #433 deferred 同源 | 需后端 region 语义审计 + 单测迁移，工作量与风险双高；独立专项，不混入本轮 |
 | D-6 | Products 分屏重做 | 单页可用 | 主观收益，无阻塞缺陷 |
 | D-7 | F2 其余前端 CRUD 大铺开（产品/博客/报告/分析手动 Create） | 仅品牌(#439)/报告(#442)已接通内联编辑；`POST /` 端点已在 analysis/reports/products/blogs 存在 | 大投入；其余实体无明确手动创建诉求 |
-| D-8 | server 单测 / smoke 进真实 CI 门禁 | **server 单测已落地**：`test: vitest run` 164 例（19 文件，含品牌身份/可售/容量/价格/区域/站点/代理/熔断/缓存/令牌/验证/出口/脱敏/**项目骨架(24)**），且已进 CI（Gate 3.5）；smoke 仍不进 CI | smoke 无种子数据不稳定，维持本地闸门（见 TEST_STRATEGY D.4） |
+| D-8 | server 单测 / smoke 进真实 CI 门禁 | **server 单测已落地**：`test: vitest run` 169 例（20 文件，含品牌身份/可售/容量/价格/区域/站点/代理/熔断/缓存/令牌/验证/出口/脱敏/**项目骨架(24)**/**作用域(13)+行业适配器契约(5)**），且已进 CI（Gate 3.5）；smoke 仍不进 CI | smoke 无种子数据不稳定，维持本地闸门（见 TEST_STRATEGY D.4） |
 | D-9 | 分析引擎 / 报告生成 / WS 服务端逻辑补自动单测 | 仍无覆盖 | 需先建稳定 fixture；当前靠 gate 的 verify 脚本「事实契约」兜底 |
 
 ## 二、已知挂账（known issues，非阻塞）
@@ -33,7 +33,7 @@
 
 ## 三、自动护栏
 
-- `scripts/audit-docs.cjs`：4 项数字断言（test:client 120/120、smoke EXPECTED_CHECKS 38、smoke `check()` 调用点 29、gate STEPS 15 条 = 合计 16），文档/脚本漂移即非零退出。
+- `scripts/audit-docs.cjs`：4 项数字断言（test:client 128/128、smoke EXPECTED_CHECKS 38、smoke `check()` 调用点 29、gate STEPS 15 条 = 合计 16），文档/脚本漂移即非零退出。
   ⚠️ **2026-09-21 修复**：期望值长期停在阶段2旧数字（35/22/20/8），与实际 91/38/29/14 脱节 → 脚本恒定 FAIL；
   又因它**不在 gate 的 15 步内**，gate 全绿也发现不了，漂移被静默掩盖（K-5 的第三次漂移）。已按实跑结果回填。
   **纪律：改用例数 / smoke 项 / gate 步骤时，必须同步改 `audit-docs.cjs` 与本行。**
