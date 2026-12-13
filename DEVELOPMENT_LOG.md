@@ -834,3 +834,34 @@ Puppeteer 实测（dev 5173/prod 等效）：
 **附带修掉的可观测性缺口**：旧日志只打 `err.message`（= `fetch failed`），把 undici 的真实原因
 （`err.cause`）丢了 —— 本次排查第一轮因此被误导。定位手法：用爬虫同款 UA/超时/redirect 复现 fetch，
 打印 `e.cause`，一眼看出是 `redirect count exceeded` 与 `AbortError`（自设超时）之别。
+
+---
+
+## S1 作用域地基落地（2026-12-13）· Scope-First Adaptive Workspace
+
+**设计依据**：`PROJECT_IA_FINAL_DESIGN.md` 六层架构的 S1 阶段。产品级 IA 最终方案 = B 保存的视角语义内核 + A 边界感 + C 双态，S1 先把「作用域解析」做实，根治「假层级」。
+
+**新增源码文件（宪法 §5 登记）**：
+- `shared/src/types/scope.ts` — 跨栈作用域契约（`ProjectScope` / `IndustryAdapter` / `DimensionDef`），单一真相源，client/server 共用，杜绝前后端语义漂移。
+- `server/src/scope/industryAdapter.ts` — L2 行业热插拔：`fromIndustryConfig()` 从 industry_configs 派生适配器（纯函数、坏 JSON 容错），`industryAdapters` 注册表（显式注册优先于派生）。新增行业 = 注册一行，L3–L6 零改动。
+- `server/src/scope/queryScope.ts` — L3 唯一真相源：`resolveScope(p)`（slug/id 双通道）、`brandScopeClause` / `projectScopeClause` 参数化 SQL 片段、`ScopeNotFound` 防泄漏。
+- `server/src/scope/__tests__/scope.test.ts` — 13 例，守卫向后兼容铁律/解析/防泄漏/热插拔。
+
+**关键设计决策（第一性）**：
+- **作用域严格 opt-in via `?p=`**：实证活库 Keychron(733 产品) 未归属任何项目，默认项目仅绑 4 品牌(1219)。若「无 p」默认到项目作用域会隐藏未归属品牌并击穿 38 项 smoke → 无 p = legacy 全库，有效 p = 项目收窄，非法 p = 400（绝不静默退回全库防泄漏）。
+- **两类作用域片段分治**：产品表经 `brand_id ∈ 项目品牌集`（多对多语义）；任务/分析/报告表经直接 `project_id`（项目事实表）。杜绝路由层各自拼 SQL（sql-verify 新增守卫强制走 queryScope）。
+
+**改造的读接口（5 个业务路由 + 2 仓储）**：
+- `routes/products.ts`：`/` + `/facets` + `/export` 注入品牌集（同源），响应带 scope 元数据
+- `routes/dashboard.ts`：`/stats` + `/data-quality` 注入品牌集；本品口径 scoped 时用 project 主品牌 id
+- `routes/analysis.ts`：列表/latest/matrix 按 project_id
+- `routes/reports.ts`：列表按 project_id（与 analysis_id 过滤正交）
+- `routes/crawl.ts`：`/tasks` 按 project_id
+- `DashboardRepository` / `AnalysisRepository` / `CrawlTaskRepository`：新增可选 scope 参数，默认值保持旧签名等价
+- **catalog 故意不注入**：品牌/站点是 L1 共享底座（跨项目复用），非项目事实
+
+**闸门与实证**：
+- build server/client exit 0；server **164/164**（+13）、client 120/120；gate 16/16（含 smoke 38/38）；sql-verify 作用域守卫 8 项通过；audit:docs PASS
+- 真 API 实证：无 p=1952 全库 / 储能项目=1219 / 键盘项目=733；invalid p=400；analysis/reports/tasks 各自收窄；跨项目泄漏=0
+
+**诚实边界**：S1 只做数据作用域地基；前端尚未发送 `?p=`（S3 URL 寻址），故真实 UI 切换项目数据仍不变——属预期，S3 接通。行业能力（adapter 维度）已可解析但组件层尚未消费（S2）。

@@ -7,7 +7,7 @@
 
 ## D.1 测试框架与配置
 - **client**：`client/package.json` 含 `vitest@^2.1.9` + `jsdom` + `@testing-library/react`/`user-event`/`jest-dom`；scripts：`dev`(vite) / `build`(`tsc -b && vite build`) / `preview` / `test`(vitest run) / `test:watch`。
-- **server**：**已具备测试框架**（旧文档「无测试框架」已作废）：`server/package.json` 含 `test: vitest run`；**18 个测试文件 / 151 用例**。
+- **server**：**已具备测试框架**（旧文档「无测试框架」已作废）：`server/package.json` 含 `test: vitest run`；**19 个测试文件 / 164 用例**。
 - **shared**：仅 `build`（`tsc -p tsconfig.json`），**无测试**。跨栈真相源（`identity.ts`）由 server 侧 `dedupNamespace.test.ts` 间接覆盖。
 - **配置**：`client/vitest.config.ts`（`environment:'jsdom'`、`globals:true`、`setupFiles:'./src/test/setup.ts'`、`css:false`、plugin-react）。无 `jest.config`/`playwright.config`；`smoke:ui` 用裸 `puppeteer`（非 Playwright）。
 
@@ -26,7 +26,7 @@
 | `capacityLabel.test.ts` | 3 | 容量标签格式化 |
 | `formatters.test.ts` | （并入 91 总数） | 价格/日期格式化 |
 
-### D.1.2 server 测试清单（**18 文件 / 151 用例**，实跑 2026-12-11）
+### D.1.2 server 测试清单（**19 文件 / 164 用例**，实跑 2026-12-11）
 | 文件 | 用例 | 覆盖 |
 |---|---|---|
 | `database/__tests__/dedupNamespace.test.ts` | 30 | **dedup_key 命名空间不变式**（#645：P:/H:/U: 优先级 + 纯数字 SKU 反向判据 + 迁移 020/021 幂等） |
@@ -44,8 +44,9 @@
 | `crawler/__tests__/hostHealth.test.ts` | 5 | 主机级熔断 / Retry-After 解析 / 冷却提示 / 请求预算耗尽快照 |
 | `crawler/__tests__/rateLimitCircuitBreaker.test.ts` | 2 | HTTP 429 首次即停不再重试 / Cloudflare 挑战写 challenged 冷却 |
 | `database/__tests__/projectRepository.test.ts` | 24 | P1：项目 CRUD + project_brands 绑定 + primary 唯一守卫 + 未归属品牌池 |
+| `scope/__tests__/scope.test.ts` | 13 | S1：QueryScope 向后兼容铁律（无 p 全库）/ 有效 p 品牌集+主品牌解析 / 非法 p 抛 ScopeNotFound 防泄漏 / brand+project SQL 片段 / IndustryAdapter 热插拔 |
 
-- **结论**：server 核心（爬虫 / dedup / 迁移 / 品牌身份 / 可售判定 / 容量解析 / 价格口径 / 区域归属 / 站点接入 / 代理挑战降级 / 主机熔断与请求预算 / 发现链路条件缓存 / 共享令牌桶 / 数据验证状态 / 运行时出口 / 日志 URL 脱敏 / **项目骨架与品牌绑定**）**已具备自动单测**（151 例），但分析引擎 `PriceAnalyzer`、报告生成、WS 服务端逻辑仍**无自动单测**（见 D.6）。**无 mock server / MSW / 契约测试 / 覆盖率门槛**。
+- **结论**：server 核心（爬虫 / dedup / 迁移 / 品牌身份 / 可售判定 / 容量解析 / 价格口径 / 区域归属 / 站点接入 / 代理挑战降级 / 主机熔断与请求预算 / 发现链路条件缓存 / 共享令牌桶 / 数据验证状态 / 运行时出口 / 日志 URL 脱敏 / **项目骨架与品牌绑定**）**已具备自动单测**（164 例），但分析引擎 `PriceAnalyzer`、报告生成、WS 服务端逻辑仍**无自动单测**（见 D.6）。**无 mock server / MSW / 契约测试 / 覆盖率门槛**。
 
 ## D.2 质量闸门 `scripts/gate.mjs`（功能验证聚合）
 - `scripts/gate.mjs`，与四道构建闸门互补，依赖 `build:server` 产物 `server/dist`；编排 **15** 个功能 verify 步（见 `gate.mjs` STEPS 数组）。
@@ -69,7 +70,7 @@
 ## D.4 CI/CD（`.github/workflows/ci.yml`）
 - 唯一 CI：`CI Merge Gate`，触发 `pull_request`+`push` → `main`/`master`；`concurrency` 取消旧运行。
 - 单 job `merge-gate`，`ubuntu-latest`，`timeout-minutes:20`，`PUPPETEER_SKIP_DOWNLOAD:true`。
-- 步骤：Checkout → Setup Node22+npm cache → `npm ci` → **Gate1** `build:server` → **Gate2** `build:client` → **Gate3** `test:client`(vitest **120**) → **Gate3.5** `test:server`(vitest **151**) → **Gate4** `gate`(**16** 步)。
+- 步骤：Checkout → Setup Node22+npm cache → `npm ci` → **Gate1** `build:server` → **Gate2** `build:client` → **Gate3** `test:client`(vitest **120**) → **Gate3.5** `test:server`(vitest **164**) → **Gate4** `gate`(**16** 步)。
 - `smoke:ui` **不进 CI**（无种子数据不稳定，gate 内部跳过）；保留为发布前本地闸门。
 - **无** Dockerfile/docker-compose/.gitlab-ci.yml，无容器化/自动部署。
 - ✅ 数字漂移纪律（2026-09-22 修）：`ci.yml` 注释、本文件、`scripts/audit-docs.cjs` 三处用例/步骤数须一致，由 `npm run audit:docs` 兜底校验。
@@ -85,11 +86,11 @@
 
 ## D.6 测试与联调设计要点及缺口（审查要点）
 1. ~~⚠️ 高风险 CI 缺口（R-总-8）~~ **✅ 已修（2026-07-28 P0-3）**：原 `p1/p2/p4-verify` 首步 `fs.copyFileSync(data/db/intelligence.db, 临时库)`，因 `.gitignore` 忽略 `data/` 会在干净 CI 失败；经 2026-07-30 核查 `scripts/` 已无 `copyFileSync`，`p1/p2/p4` 均已改为自建临时库跑全量迁移 + 合成播种（同 `pN1-verify`）。**本条目所述 CI 必败情形已不存在**，保留仅为历史追溯。
-2. ✅ **部分已补（2026-08）**：server 已建 `test: vitest run`，覆盖 dedup/迁移/品牌身份/项目骨架(24)/爬虫核心等共 **151 例**。仍**无自动单测**的：分析引擎(`PriceAnalyzer`/`SchemaInference`)、报告生成(`reportService`/`generateReport`)、WS 服务端逻辑、爬虫主流程(`BaseCrawler`/`GenericShopifyCrawler` 端到端)。`shopifyJsIds` 单测已随死代码清理移除。
+2. ✅ **部分已补（2026-08）**：server 已建 `test: vitest run`，覆盖 dedup/迁移/品牌身份/项目骨架(24)/爬虫核心等共 **164 例**。仍**无自动单测**的：分析引擎(`PriceAnalyzer`/`SchemaInference`)、报告生成(`reportService`/`generateReport`)、WS 服务端逻辑、爬虫主流程(`BaseCrawler`/`GenericShopifyCrawler` 端到端)。`shopifyJsIds` 单测已随死代码清理移除。
 3. **WS 双信号/`agent:done` 无自动化验证**：`smoke-ui` 只验证「WS 最终自愈」不验证双信号正确性；无测试验证 `agent:done` 不重复触发/进度完整。
 4. **报告生成内容正确性未校验**：`pN1` 只断言 `generate` 返回 200+落库，不校验 md/html 内容。
 5. **前端测试交互深度浅**：`ProductTable.dynamic.test` 仅渲染断言，未用 `user-event` 模拟交互（虽已装）；真实交互只在 `smoke-ui`（不进 CI）→ 交互层回归仅本地闸门保障。
 6. **无测试覆盖率门槛**：任何脚本无 `coverage` 配置。
 7. **验证资产**：历史 `audit-display-names.cjs`/`verify-p3b/g1/g2.mjs` 游离脚本已于 2026-08-14 作为孤儿删除；若要补强服务端测试，应新建入 `gate` 的 verify 脚本而非恢复孤儿文件。
-8. ✅ **已修（2026-09-22，2026-12-11 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **120/120**、`test:server` **151/151**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
+8. ✅ **已修（2026-09-22，2026-12-11 再次校准）**：旧写「33 / 48 / 90 / 49」，当前实跑 `test:client` **120/120**、`test:server` **164/164**；`ci.yml`、本文件、`BACKLOG.md`、`scripts/audit-docs.cjs` 已同步，并由 `npm run audit:docs` 兜底。
 9. ✅ **规则反转（2026-09-22）**：**严禁**使用 `env -u CODEBUDDY_SESSION_ID -u CLAUDE_SESSION_ID` 前缀——实测会造成静默 no-op 的「假绿」。一律裸跑 `build:server` / `build:client` / `test --workspace=client` / `gate`，判定依据为 `dist` 时间戳 + 真实 stdout（stdout 被吞时重定向 `.log` 后读取）。`npm run verify:all` 的 `&&` 链在 Windows 常 stall，拆成独立命令跑。

@@ -5,18 +5,24 @@ import express, { Request, Response } from 'express';
 import { ALLOWED_REGIONS } from './_shared.js';
 import { SnapshotService } from '../services/snapshotService.js';
 import { DashboardRepository } from '../database/repositories/DashboardRepository.js';
+import { resolveScope, brandScopeClause, isScopeNotFound } from '../scope/queryScope.js';
 
 const router = express.Router();
 
 // 仪表盘统计
-router.get('/stats', (_req: Request, res: Response) => {
+router.get('/stats', (req: Request, res: Response) => {
   try {
     // F1: 区域过滤（白名单校验；默认全量）
-    const reqRegion = ALLOWED_REGIONS.includes(String(_req.query.region || '')) ? String(_req.query.region) : null;
+    const reqRegion = ALLOWED_REGIONS.includes(String(req.query.region || '')) ? String(req.query.region) : null;
     const rFilter = reqRegion ? ` AND p.region = '${reqRegion}'` : '';
 
+    // S1 作用域：?p= 收窄到项目品牌集；无 p 保持 legacy 全库
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = brandScopeClause(scope);
+
     // 阶段6-T4：读收口 DashboardRepository.statsOverview（返回原始聚合行，下游计算沿用）
-    const { products, todayNew, activeTasks, reportCount, bluettiProducts, competitorProducts, avgBluettiPrice, avgCompetitorPrice, primaryBrand, pricedCount } = DashboardRepository.statsOverview(rFilter);
+    const { products, todayNew, activeTasks, reportCount, bluettiProducts, competitorProducts, avgBluettiPrice, avgCompetitorPrice, primaryBrand, pricedCount } =
+      DashboardRepository.statsOverview(rFilter, clause, scope.primaryBrandId);
     const totalActive = products.total || 1;
     const priceCoverage = Math.round((pricedCount.count / totalActive) * 10000) / 100; // 百分比，保留2位小数
 
@@ -39,8 +45,10 @@ router.get('/stats', (_req: Request, res: Response) => {
       avgPriceGap,  // R10: 无价时为 null
       priceCoverage, // N4: 有价产品占比(%)
       primaryBrandName: primaryBrand?.name || 'Bluetti', // 本品名称（去写死）
+      scope: { scoped: scope.scoped, projectId: scope.projectId, slug: scope.slug, brandIds: scope.brandIds },
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取仪表盘数据失败', message: error.message });
   }
 });
@@ -51,9 +59,13 @@ router.get('/data-quality', (req: Request, res: Response) => {
     const region = ALLOWED_REGIONS.includes(String(req.query.region || '')) ? String(req.query.region) : null;
     const rFilter = region ? ` AND p.region = '${region}'` : '';
 
+    // S1 作用域：数据质量口径同样收窄到项目品牌集
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = brandScopeClause(scope);
+
     // 阶段6-T4：读收口 DashboardRepository（total/clean + 逐 flag 计数）
-    const { total, clean } = DashboardRepository.dataQualityTotals(rFilter);
-    const countFlag = (flag: string) => DashboardRepository.countByQualityFlag(rFilter, flag);
+    const { total, clean } = DashboardRepository.dataQualityTotals(rFilter, clause);
+    const countFlag = (flag: string) => DashboardRepository.countByQualityFlag(rFilter, flag, clause);
     const missingPrice = countFlag('missing_price');
     const missingImage = countFlag('missing_image');
     const missingCapacity = countFlag('missing_capacity');
@@ -71,8 +83,10 @@ router.get('/data-quality', (req: Request, res: Response) => {
         specs: cov(missingSpecs),
         overall: cov(anyDefect),
       },
+      scope: { scoped: scope.scoped, projectId: scope.projectId, slug: scope.slug, brandIds: scope.brandIds },
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取数据质量失败', message: error.message });
   }
 });

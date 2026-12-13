@@ -194,6 +194,8 @@ export * from './proxy-url.js';
 // 此前前后端各写一份（ProductSpecs 已漂移），统一收敛，杜绝类型漂移。
 export * from './types/proxy.js';
 export * from './types/crawler.js';
+// 项目作用域契约（Scope-First Adaptive Workspace）：ProjectScope / IndustryAdapter 单一真相源
+export * from './types/scope.js';
 
 // ── 产品身份判定（P0：dedup_key 命名空间不变式的唯一真相源）──
 // isShopifyNumericId / computeDedupKey 供 server 的 ProductRepository 与 productParser 共用，

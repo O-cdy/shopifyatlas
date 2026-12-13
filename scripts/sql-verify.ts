@@ -132,5 +132,41 @@ check('迁移 023 建立 brands.brand_key 一等字段 + 唯一索引',
   /ALTER TABLE brands ADD COLUMN brand_key/.test(migration023) &&
   /uq_brands_key/.test(migration023));
 
+// ============================================================
+// S1 作用域注入闸门：防止「假层级」回归
+// ------------------------------------------------------------
+// 契约：5 个项目事实路由（products/dashboard/analysis/reports/crawl）
+// 必须 import resolveScope 并在读接口调用；catalog 是 L1 共享底座（品牌/站点
+// 跨项目复用），故意不注入，故不在名单。
+// 另：queryScope 必须存在 brandScopeClause / projectScopeClause 两个唯一真相源，
+// 禁止路由层各自拼 project_id / brand_id IN 造成口径漂移。
+// ============================================================
+console.log('\n[作用域注入闸门 (S1)]');
+
+const SCOPED_ROUTES = ['products', 'dashboard', 'analysis', 'reports', 'crawl'];
+const routeSrcForScope: Record<string, string> = {};
+for (const name of SCOPED_ROUTES) {
+  const src = readFileSync(join(process.cwd(), 'server/src/routes', `${name}.ts`), 'utf8');
+  routeSrcForScope[name] = src;
+  check(`路由 ${name} 注入 resolveScope`,
+    /import\s*\{[^}]*resolveScope[^}]*\}\s*from\s*['"][^'"]*scope\/queryScope/.test(src) &&
+    /resolveScope\s*\(/.test(src));
+}
+
+const scopeSrc = readFileSync(join(process.cwd(), 'server/src/scope/queryScope.ts'), 'utf8');
+check('queryScope 提供 brandScopeClause + projectScopeClause 单一真相源',
+  /export function brandScopeClause/.test(scopeSrc) && /export function projectScopeClause/.test(scopeSrc));
+check('非法 p 抛 ScopeNotFound（不静默退回全库）',
+  /class ScopeNotFound/.test(scopeSrc) && /throw new ScopeNotFound/.test(scopeSrc));
+
+// 路由层不得内联项目作用域 SQL（应一律走 queryScope 的 clause 助手）
+let inlineScopeViolations: string[] = [];
+for (const name of SCOPED_ROUTES) {
+  const src = routeSrcForScope[name].split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+  if (/brand_id\s+IN\s*\(\?/.test(src) || /project_id\s*=\s*\?/.test(src)) inlineScopeViolations.push(name);
+}
+check('路由层无内联作用域 SQL（均走 queryScope clause）', inlineScopeViolations.length === 0,
+  inlineScopeViolations.length ? `违规: ${inlineScopeViolations.join(', ')}` : '');
+
 console.log(`\nSQL 工具单元验证：${pass} 通过 / ${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);

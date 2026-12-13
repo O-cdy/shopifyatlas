@@ -4,25 +4,31 @@
 import express, { Request, Response } from 'express';
 import { safeParseJSON } from './_shared.js';
 import { AnalysisRepository } from '../database/repositories/AnalysisRepository.js';
+import { resolveScope, projectScopeClause, isScopeNotFound } from '../scope/queryScope.js';
 
 const router = express.Router();
 
 // 分析结果列表（供报告中心下拉筛选使用）
 router.get('/', (req: Request, res: Response) => {
   try {
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = projectScopeClause(scope);
     const pageSize = Math.min(Number(req.query.pageSize) || 20, 100);
-    const rows = AnalysisRepository.list(pageSize);
-    const total = AnalysisRepository.countAll();
-    res.json({ data: rows, total });
+    const rows = AnalysisRepository.list(pageSize, clause.sql, clause.params);
+    const total = AnalysisRepository.countAll(clause.sql, clause.params);
+    res.json({ data: rows, total, scope: { scoped: scope.scoped, projectId: scope.projectId, slug: scope.slug } });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     console.error('[analysis] GET / 列表失败:', error);
     res.status(500).json({ error: '获取分析列表失败', message: error.message });
   }
 });
 
-router.get('/latest', (_req: Request, res: Response) => {
+router.get('/latest', (req: Request, res: Response) => {
   try {
-    const latest = AnalysisRepository.findLatest();
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = projectScopeClause(scope);
+    const latest = scope.scoped ? AnalysisRepository.findLatestScoped(clause.sql, clause.params) : AnalysisRepository.findLatest();
 
     if (!latest) {
       return res.json({ data: null, message: '暂无分析数据，请先执行爬取和分析' });
@@ -40,13 +46,16 @@ router.get('/latest', (_req: Request, res: Response) => {
       },
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取分析数据失败', message: error.message });
   }
 });
 
-router.get('/matrix', (_req: Request, res: Response) => {
+router.get('/matrix', (req: Request, res: Response) => {
   try {
-    const latest = AnalysisRepository.findLatest() as any;
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = projectScopeClause(scope);
+    const latest = (scope.scoped ? AnalysisRepository.findLatestScoped(clause.sql, clause.params) : AnalysisRepository.findLatest()) as any;
 
     if (!latest) {
       return res.json({ matrix: [], message: '暂无价格矩阵数据' });
@@ -57,6 +66,7 @@ router.get('/matrix', (_req: Request, res: Response) => {
       analyzedAt: latest.analyzed_at,
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取价格矩阵失败', message: error.message });
   }
 });

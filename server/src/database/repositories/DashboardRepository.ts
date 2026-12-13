@@ -11,13 +11,21 @@
  */
 import { getDb } from '../db.js';
 import { comparablePriceSql, pricedSql } from '../comparablePrice.js';
+
+/** S1 作用域片段（来自 L3 brandScopeClause），默认空 = legacy 全库 */
+export interface ScopeClause { sql: string; params: any[] }
+const NO_SCOPE: ScopeClause = { sql: '', params: [] };
 // 阶段3(#462 / P4)：数据质量计数复用 productQuality.ts 的单源谓词，消除仪表盘与筛选侧口径漂移。
 // 关键：仪表盘「缺图 N 条」必须 == 质量筛选「缺图」实际筛出的条数，否则下钻会看到数字对不上。
 import { qualityPredicate } from '../productQuality.js';
 
 export class DashboardRepository {
-  /** 仪表盘统计：10 个独立聚合的原始行 */
-  static statsOverview(rFilter: string): {
+  /**
+   * 仪表盘统计：10 个独立聚合的原始行。
+   * S1：scope 片段仅作用于「产品事实表」聚合；任务数/报告数是系统级计数，保持全库。
+   * 主品牌口径（is_competitor=0）在 scoped 时由 primaryBrandId 决定，见下方 primaryBrand。
+   */
+  static statsOverview(rFilter: string, scope: ScopeClause = NO_SCOPE, primaryBrandId: number | null = null): {
     products: any;
     todayNew: any;
     activeTasks: any;
@@ -30,34 +38,40 @@ export class DashboardRepository {
     pricedCount: any;
   } {
     const db = getDb();
-    const products = db.prepare(`SELECT COUNT(*) as total FROM products p WHERE p.is_active = 1${rFilter}`).get() as any;
+    const sp = scope.params;
+    const products = db.prepare(`SELECT COUNT(*) as total FROM products p WHERE p.is_active = 1${rFilter}${scope.sql}`).get(...sp) as any;
     const todayNew = db.prepare(
-      `SELECT COUNT(*) as count FROM products p WHERE p.is_active = 1${rFilter} AND date(p.created_at) = date('now', 'localtime')`
-    ).get() as any;
+      `SELECT COUNT(*) as count FROM products p WHERE p.is_active = 1${rFilter}${scope.sql} AND date(p.created_at) = date('now', 'localtime')`
+    ).get(...sp) as any;
     const activeTasks = db.prepare(
       "SELECT COUNT(*) as count FROM crawl_tasks WHERE status IN ('pending','running')"
     ).get() as any;
     const reportCount = db.prepare(
       "SELECT COUNT(*) as count FROM reports WHERE status = 'completed'"
     ).get() as any;
+    // 本品口径：scoped 时用项目主品牌 id；legacy 时沿用历史 is_competitor=0
+    const primaryPredicate = primaryBrandId !== null ? 'b.id = ?' : 'b.is_competitor = 0';
+    const primaryParams = primaryBrandId !== null ? [primaryBrandId] : [];
+    const competitorPredicate = primaryBrandId !== null ? 'b.id != ?' : 'b.is_competitor = 1';
+    const competitorParams = primaryBrandId !== null ? [primaryBrandId] : [];
     const bluettiProducts = db.prepare(
-      `SELECT COUNT(*) as count FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter} AND b.is_competitor = 0`
-    ).get() as any;
+      `SELECT COUNT(*) as count FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter}${scope.sql} AND ${primaryPredicate}`
+    ).get(...sp, ...primaryParams) as any;
     const competitorProducts = db.prepare(
-      `SELECT COUNT(*) as count FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter} AND b.is_competitor = 1`
-    ).get() as any;
+      `SELECT COUNT(*) as count FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter}${scope.sql} AND ${competitorPredicate}`
+    ).get(...sp, ...competitorParams) as any;
     const avgBluettiPrice = db.prepare(
-      `SELECT AVG(p.price) as avg FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter} AND b.is_competitor = 0 AND ${comparablePriceSql('p')}`
-    ).get() as any;
+      `SELECT AVG(p.price) as avg FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter}${scope.sql} AND ${primaryPredicate} AND ${comparablePriceSql('p')}`
+    ).get(...sp, ...primaryParams) as any;
     const avgCompetitorPrice = db.prepare(
-      `SELECT AVG(p.price) as avg FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter} AND b.is_competitor = 1 AND ${comparablePriceSql('p')}`
-    ).get() as any;
-    const primaryBrand = db.prepare(
-      `SELECT name FROM brands WHERE is_competitor = 0 ORDER BY sort_order LIMIT 1`
-    ).get() as any;
+      `SELECT AVG(p.price) as avg FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter}${scope.sql} AND ${competitorPredicate} AND ${comparablePriceSql('p')}`
+    ).get(...sp, ...competitorParams) as any;
+    const primaryBrand = primaryBrandId !== null
+      ? db.prepare('SELECT name FROM brands WHERE id = ?').get(primaryBrandId) as any
+      : db.prepare('SELECT name FROM brands WHERE is_competitor = 0 ORDER BY sort_order LIMIT 1').get() as any;
     const pricedCount = db.prepare(
-      `SELECT COUNT(*) as count FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter} AND ${pricedSql('p')}`
-    ).get() as any;
+      `SELECT COUNT(*) as count FROM products p JOIN brands b ON p.brand_id = b.id WHERE p.is_active = 1${rFilter}${scope.sql} AND ${pricedSql('p')}`
+    ).get(...sp) as any;
     return { products, todayNew, activeTasks, reportCount, bluettiProducts, competitorProducts, avgBluettiPrice, avgCompetitorPrice, primaryBrand, pricedCount };
   }
 
@@ -70,21 +84,21 @@ export class DashboardRepository {
    * rFilter 为 router 经 ALLOWED_REGIONS 校验后传入的 SQL 片段（直接内联，安全由路由层保证）；
    * flag 仅由 router 以白名单字符串字面量传入，不经 SQL 拼接。
    */
-  static countByQualityFlag(rFilter: string, flag: string): number {
+  static countByQualityFlag(rFilter: string, flag: string, scope: ScopeClause = NO_SCOPE): number {
     const q = qualityPredicate(flag);
     return (getDb().prepare(
-      `SELECT COUNT(*) AS c FROM products p WHERE p.is_active = 1${rFilter} AND ${q.sql}`
-    ).get(...q.params) as any).c as number;
+      `SELECT COUNT(*) AS c FROM products p WHERE p.is_active = 1${rFilter}${scope.sql} AND ${q.sql}`
+    ).get(...scope.params, ...q.params) as any).c as number;
   }
 
   /** 数据质量：总量 + 无缺陷（clean）计数。clean 谓词复用 qualityPredicate('clean') 单源。 */
-  static dataQualityTotals(rFilter: string): { total: number; clean: number } {
+  static dataQualityTotals(rFilter: string, scope: ScopeClause = NO_SCOPE): { total: number; clean: number } {
     const db = getDb();
-    const total = (db.prepare(`SELECT COUNT(*) AS c FROM products p WHERE p.is_active = 1${rFilter}`).get() as any).c as number;
+    const total = (db.prepare(`SELECT COUNT(*) AS c FROM products p WHERE p.is_active = 1${rFilter}${scope.sql}`).get(...scope.params) as any).c as number;
     const cleanPred = qualityPredicate('clean');
     const clean = (db.prepare(
-      `SELECT COUNT(*) AS c FROM products p WHERE p.is_active = 1${rFilter} AND ${cleanPred.sql}`
-    ).get(...cleanPred.params) as any).c as number;
+      `SELECT COUNT(*) AS c FROM products p WHERE p.is_active = 1${rFilter}${scope.sql} AND ${cleanPred.sql}`
+    ).get(...scope.params, ...cleanPred.params) as any).c as number;
     return { total, clean };
   }
 

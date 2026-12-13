@@ -7,6 +7,7 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import fs from 'fs';
 import { formatReport } from './_shared.js';
+import { resolveScope, projectScopeClause, isScopeNotFound } from '../scope/queryScope.js';
 import { ReportsRepository } from '../database/repositories/ReportsRepository.js';
 import { AnalysisRepository } from '../database/repositories/AnalysisRepository.js';
 import { generateReports } from '../report/reportService.js';
@@ -48,6 +49,15 @@ router.get('/', (req: Request, res: Response) => {
       filterParams.push(analysisFilter);
     }
 
+    // S1 作用域：项目事实表按 project_id 收窄；与 analysis_id 过滤正交叠加。
+    // SQL 片段一律取自 queryScope 单一真相源，禁止路由内联（sql-verify 守卫）。
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const scopeClause = projectScopeClause(scope, 'r');
+    if (scope.scoped) {
+      whereClause += whereClause ? scopeClause.sql : ' WHERE ' + scopeClause.sql.trim().replace(/^AND\s+/, '');
+      filterParams.push(...scopeClause.params);
+    }
+
     const countResult = { total: ReportsRepository.countWithFilter(whereClause, filterParams) };
     const reports = ReportsRepository.listWithFilter(whereClause, filterParams, pageSizeNum, offset);
 
@@ -56,8 +66,10 @@ router.get('/', (req: Request, res: Response) => {
       total: countResult.total,
       page: pageNum,
       pageSize: pageSizeNum,
+      scope: { scoped: scope.scoped, projectId: scope.projectId, slug: scope.slug },
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取报告列表失败', message: error.message });
   }
 });

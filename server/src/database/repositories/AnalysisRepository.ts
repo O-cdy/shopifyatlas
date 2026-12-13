@@ -52,16 +52,23 @@ export class AnalysisRepository {
     return getDb().prepare('SELECT * FROM analysis_results ORDER BY created_at DESC LIMIT 1').get();
   }
 
-  /** 阶段6-T4：读收口——列表（首页展示用，仅取必要列） */
-  static list(pageSize: number): any[] {
+  /** 阶段6-T4：读收口——列表（首页展示用，仅取必要列）。S1: extraWhere/params 供作用域注入 */
+  static list(pageSize: number, extraWhere = '', extraParams: any[] = []): any[] {
     return getDb().prepare(
-      'SELECT id, crawl_task_id, recommendations, analyzed_at, created_at FROM analysis_results ORDER BY created_at DESC LIMIT ?'
-    ).all(pageSize) as any[];
+      `SELECT id, crawl_task_id, recommendations, analyzed_at, created_at FROM analysis_results WHERE 1=1${extraWhere} ORDER BY created_at DESC LIMIT ?`
+    ).all(...extraParams, pageSize) as any[];
   }
 
-  /** 阶段6-T4：读收口——总数 */
-  static countAll(): number {
-    return (getDb().prepare('SELECT COUNT(*) AS c FROM analysis_results').get() as any).c;
+  /** 阶段6-T4：读收口——总数。S1: extraWhere/params 供作用域注入 */
+  static countAll(extraWhere = '', extraParams: any[] = []): number {
+    return (getDb().prepare(`SELECT COUNT(*) AS c FROM analysis_results WHERE 1=1${extraWhere}`).get(...extraParams) as any).c;
+  }
+
+  /** S1: 项目作用域下最新分析（legacy findLatest 保持全库不动） */
+  static findLatestScoped(extraWhere: string, extraParams: any[]): any | undefined {
+    return getDb().prepare(
+      `SELECT * FROM analysis_results WHERE 1=1${extraWhere} ORDER BY created_at DESC LIMIT 1`
+    ).get(...extraParams);
   }
 
   /**

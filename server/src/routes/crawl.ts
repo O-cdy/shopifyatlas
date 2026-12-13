@@ -9,6 +9,7 @@ import { SiteDiscoverer } from '../crawler/SiteDiscoverer.js';
 import { unregisterCrawl, getActiveCrawl } from '../crawler/crawlRegistry.js';
 import { launchCrawl, deriveScope, toExecBrandKey, dispName } from '../crawler/crawlService.js';
 import { getRuntimeBrandKeys } from '../services/brandKeys.js';
+import { resolveScope, projectScopeClause, isScopeNotFound } from '../scope/queryScope.js';
 
 // C3 兼容 re-export：历史调用方（如 WS 层）曾经 import('./routes/crawl.js') 取 launchCrawl；
 // 现权威定义在 crawler/crawlService.ts，此处仅转发，勿在本文件再写启动逻辑。
@@ -24,9 +25,13 @@ router.get('/tasks', (req: Request, res: Response) => {
     const pageSizeNum = Math.min(100, Math.max(1, parseInt(pageSize) || 20));
     const offset = (pageNum - 1) * pageSizeNum;
 
+    // S1 作用域：任务表按 project_id 收窄（无 p 保持 legacy 全库）
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = projectScopeClause(scope);
+
     // 阶段6-T4：收口 CrawlTaskRepository（count/list）
-    const countResult = { total: CrawlTaskRepository.countAll() };
-    const tasks = CrawlTaskRepository.list(pageSizeNum, offset);
+    const countResult = { total: CrawlTaskRepository.countAll(clause.sql, clause.params) };
+    const tasks = CrawlTaskRepository.list(pageSizeNum, offset, clause.sql, clause.params);
 
     res.json({
       data: tasks.map((t: any) => ({
@@ -37,8 +42,10 @@ router.get('/tasks', (req: Request, res: Response) => {
       total: countResult.total,
       page: pageNum,
       pageSize: pageSizeNum,
+      scope: { scoped: scope.scoped, projectId: scope.projectId, slug: scope.slug },
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取爬取任务失败', message: error.message });
   }
 });

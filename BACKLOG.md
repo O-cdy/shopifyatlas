@@ -14,7 +14,7 @@
 | D-5 | URL→region 单源专项（后端 region 审计 + 22 单测迁移） | 与 #433 deferred 同源 | 需后端 region 语义审计 + 单测迁移，工作量与风险双高；独立专项，不混入本轮 |
 | D-6 | Products 分屏重做 | 单页可用 | 主观收益，无阻塞缺陷 |
 | D-7 | F2 其余前端 CRUD 大铺开（产品/博客/报告/分析手动 Create） | 仅品牌(#439)/报告(#442)已接通内联编辑；`POST /` 端点已在 analysis/reports/products/blogs 存在 | 大投入；其余实体无明确手动创建诉求 |
-| D-8 | server 单测 / smoke 进真实 CI 门禁 | **server 单测已落地**：`test: vitest run` 151 例（18 文件，含品牌身份/可售/容量/价格/区域/站点/代理/熔断/缓存/令牌/验证/出口/脱敏/**项目骨架(24)**），且已进 CI（Gate 3.5）；smoke 仍不进 CI | smoke 无种子数据不稳定，维持本地闸门（见 TEST_STRATEGY D.4） |
+| D-8 | server 单测 / smoke 进真实 CI 门禁 | **server 单测已落地**：`test: vitest run` 164 例（19 文件，含品牌身份/可售/容量/价格/区域/站点/代理/熔断/缓存/令牌/验证/出口/脱敏/**项目骨架(24)**），且已进 CI（Gate 3.5）；smoke 仍不进 CI | smoke 无种子数据不稳定，维持本地闸门（见 TEST_STRATEGY D.4） |
 | D-9 | 分析引擎 / 报告生成 / WS 服务端逻辑补自动单测 | 仍无覆盖 | 需先建稳定 fixture；当前靠 gate 的 verify 脚本「事实契约」兜底 |
 
 ## 二、已知挂账（known issues，非阻塞）

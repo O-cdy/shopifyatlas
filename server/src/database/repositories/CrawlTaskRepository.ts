@@ -132,16 +132,16 @@ export class CrawlTaskRepository {
   /* ==================== 阶段6（T4 / P-ARCH-1）：读路径收口 ====================
    * 以下方法 SQL 原样迁移自 routes/crawl.ts，行为 verbatim 等价，仅位置收口进 DAO。 */
 
-  /** 爬取任务总数（GET /tasks 分页计数）。 */
-  static countAll(): number {
-    return (getDb().prepare('SELECT COUNT(*) as total FROM crawl_tasks').get() as { total: number }).total;
+  /** 爬取任务总数（GET /tasks 分页计数）。S1: extraWhere/params 供作用域注入 */
+  static countAll(extraWhere = '', extraParams: any[] = []): number {
+    return (getDb().prepare(`SELECT COUNT(*) as total FROM crawl_tasks WHERE 1=1${extraWhere}`).get(...extraParams) as { total: number }).total;
   }
 
-  /** 爬取任务列表（按创建时间倒序分页）。 */
-  static list(pageSize: number, offset: number): any[] {
+  /** 爬取任务列表（按创建时间倒序分页）。S1: extraWhere/params 供作用域注入 */
+  static list(pageSize: number, offset: number, extraWhere = '', extraParams: any[] = []): any[] {
     return getDb().prepare(
-      'SELECT * FROM crawl_tasks ORDER BY created_at DESC LIMIT ? OFFSET ?'
-    ).all(pageSize, offset) as any[];
+      `SELECT * FROM crawl_tasks WHERE 1=1${extraWhere} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    ).all(...extraParams, pageSize, offset) as any[];
   }
 
   /** 某品牌（按名称）产品计数，供任务详情 perBrandProducts。 */

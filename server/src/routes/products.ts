@@ -4,15 +4,32 @@
  */
 import express, { Request, Response } from 'express';
 import fs from 'fs';
-import { getDb } from '../database/db.js';
 import { ProductRepository } from '../database/repositories/ProductRepository.js';
 import { VariantRepository } from '../database/repositories/VariantRepository.js';
 import { BrandRepository } from '../database/repositories/BrandRepository.js';
 import { PriceHistoryRepository } from '../database/repositories/PriceHistoryRepository.js';
 import { QUALITY_FACET_VALUES, qualityPredicate } from '../database/productQuality.js';
 import { formatProductRow, safeParseJSON } from './_shared.js';
+import { resolveScope, brandScopeClause, isScopeNotFound } from '../scope/queryScope.js';
+import type { ProjectScope } from '@cia/shared';
 
 const router = express.Router();
+
+/**
+ * S1 作用域注入：解析 ?p= 并把品牌集并入产品 WHERE（与原有筛选同源）。
+ * 无 p → legacy 全库；非法 p → 400。列表/分面/导出共用，杜绝三处口径漂移。
+ */
+function scopedFilters(query: Request['query']): { whereSQL: string; params: any[]; scope: ProjectScope } {
+  const scope = resolveScope((query as Record<string, string>).p);
+  const built = buildProductFilters(query);
+  const clause = brandScopeClause(scope);
+  return { whereSQL: built.whereSQL + clause.sql, params: [...built.params, ...clause.params], scope };
+}
+
+/** 响应里附带作用域元数据，供上下文头/审计验证「数据确实按项目收窄」 */
+function scopeMeta(scope: ProjectScope) {
+  return { scoped: scope.scoped, projectId: scope.projectId, slug: scope.slug, brandIds: scope.brandIds };
+}
 
 /**
  * M2-A 健壮性：内联编辑 PUT 入参校验。
@@ -101,7 +118,7 @@ router.get('/', (req: Request, res: Response) => {
     const pageSizeNum = Math.min(5000, Math.max(1, parseInt(pageSize) || 20));
     const offset = (pageNum - 1) * pageSizeNum;
 
-    const { whereSQL, params } = buildProductFilters(req.query);
+    const { whereSQL, params, scope } = scopedFilters(req.query);
 
     // 排序
     const allowedSortCols: Record<string, string> = {
@@ -123,8 +140,10 @@ router.get('/', (req: Request, res: Response) => {
       total: countResult.total,
       page: pageNum,
       pageSize: pageSizeNum,
+      scope: scopeMeta(scope),
     });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取产品数据失败', message: error.message });
   }
 });
@@ -151,21 +170,24 @@ router.get('/brands', (_req: Request, res: Response) => {
  */
 router.get('/facets', (req: Request, res: Response) => {
   try {
+    const scope = resolveScope((req.query as Record<string, string>).p);
+    const clause = brandScopeClause(scope);
     const dims = ['brand', 'category', 'sub_category', 'type', 'region'] as const;
     const data: Record<string, Array<{ value: string; count: number }>> = {};
     for (const dim of dims) {
       const { whereSQL, params } = buildProductFilters(req.query, dim);
-      data[dim] = ProductRepository.facetCounts(dim, whereSQL, params);
+      data[dim] = ProductRepository.facetCounts(dim, whereSQL + clause.sql, [...params, ...clause.params]);
     }
     // quality：排除自身筛选后，逐候选值条件计数（与列表筛选同源谓词）
     const { whereSQL: qWhere, params: qParams } = buildProductFilters(req.query, 'quality');
     data.quality = ProductRepository.qualityFacetCounts(
-      qWhere,
-      qParams,
+      qWhere + clause.sql,
+      [...qParams, ...clause.params],
       QUALITY_FACET_VALUES.map(v => ({ value: v, ...qualityPredicate(v) })),
     );
-    res.json({ data });
+    res.json({ data, scope: scopeMeta(scope) });
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '获取筛选分面失败', message: error.message });
   }
 });
@@ -177,7 +199,7 @@ router.get('/facets', (req: Request, res: Response) => {
  */
 router.get('/export', (req: Request, res: Response) => {
   try {
-    const { whereSQL, params } = buildProductFilters(req.query);
+    const { whereSQL, params } = scopedFilters(req.query);
     const format = String((req.query as Record<string, string>).format || 'csv').toLowerCase();
 
     // 阶段6-T4：收口 ProductRepository.exportRows（SQL 原样迁移，行为 verbatim）
@@ -215,6 +237,7 @@ router.get('/export', (req: Request, res: Response) => {
     res.setHeader('Content-Disposition', `attachment; filename="products_${stamp}.csv"`);
     res.send(csv);
   } catch (error: any) {
+    if (isScopeNotFound(error)) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: '导出产品失败', message: error.message });
   }
 });
